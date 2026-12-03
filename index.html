@@ -90,7 +90,9 @@ h3{font:800 22px/1.2 'Baloo 2',ui-rounded,sans-serif;margin:0 0 10px;color:var(-
 .small{font-size:14px;color:var(--soft);font-weight:700;margin:8px 0 0}.center{text-align:center}
 .foot{text-align:center}.sync{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 0}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
-.erow{display:grid;grid-template-columns:minmax(0,1fr) 76px 44px;gap:8px;margin-bottom:8px}
+.erow{display:grid;gap:6px;padding:10px 0;border-top:2px solid var(--bg)}.er2{display:grid;grid-template-columns:84px minmax(0,1fr) 44px;gap:8px}
+.stk{min-height:44px;border-radius:12px;border:2px dashed var(--line);background:transparent;font-weight:800;font-size:15px;color:var(--soft)}.stk.on{background:var(--mint);border:2px solid var(--mint);color:var(--minti)}
+.oos .en,.oos input[type=number]{opacity:.55}.stkn{font-weight:800;margin:4px 0 8px;color:var(--minti)}
 input[type=text],input[type=number],.erow input{font:700 16px Nunito,sans-serif;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
 .x{border:0;border-radius:12px;background:var(--rose);font-size:22px;font-weight:800}
 .sw{display:flex;align-items:center;gap:10px;font-weight:800;min-height:44px}.sw input{width:24px;height:24px;accent-color:#5b2a86}
@@ -195,8 +197,8 @@ let V={s:'home',m:0,t:{end:0,total:0,rang:false},fin:{},tip:false,unlocked:false
 
 const pill=()=>{const q=S.pending.length;return `<span class="pill" aria-label="${S.stars} gold stars${q?', '+q+' silver waiting':''}">${ic('star')}<span>${S.stars}</span>${q?`<span class="pp">${ic('silver')}${q}</span>`:''}</span>`};
 const bar=label=>`<header class="top"><button class="back" data-act="go" data-s="home">${BACK}<span>${label||'Home'}</span></button>${pill()}</header>`;
-function nextReward(){const up=S.rewards.filter(r=>r.c>S.stars).sort((a,b)=>a.c-b.c)[0];const can=S.rewards.filter(r=>r.c<=S.stars).length;
-if(!up)return S.rewards.length?'<p class="nx2">You can get any reward in the shop!</p>':'';
+function nextReward(){const R=inStock();const up=R.filter(r=>r.c>S.stars).sort((a,b)=>a.c-b.c)[0];const can=R.filter(r=>r.c<=S.stars).length;
+if(!up)return R.length?'<p class="nx2">You can get any reward in the shop!</p>':'';
 const pct=Math.min(100,Math.round(S.stars/up.c*100));
 return `<p class="nx">${up.c-S.stars} more for <b>${esc(up.n)}</b></p><div class="bar"><i style="width:${pct}%"></i></div>${can?`<p class="nx2">You can already get ${can} reward${can>1?'s':''}!</p>`:''}`}
 function owedBox(){const l=S.owed.filter(o=>!o.g);if(!l.length)return '';return `<section class="card owed"><h3>Rewards on the way</h3><ul>${l.map(o=>`<li>${ic('gift')}<span>${esc(o.n)}</span></li>`).join('')}</ul><p class="small">Mum will give you these.</p></section>`}
@@ -206,6 +208,7 @@ function tickBtn(g,k,label,on,icon){return `<button class="tick${on?' on':''}" d
 function rewardRow(r,money){const can=S.stars>=r.c;return `<div class="rw"><span class="ti sm">${ic(money?'coin':'gift')}</span><div class="rt"><b>${esc(r.n)}${r.mine?'<span class="mine">Your idea!</span>':''}</b><small>${r.c} stars</small></div>${can?`<button class="buy" data-act="buy" data-id="${esc(r.id)}">Get it</button>`:`<span class="need">${r.c-S.stars} more</span>`}</div>`}
 function weekCount(){const d=new Date();const mon=dstr(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)));return S.daily.dates.filter(x=>x>=mon).length}
 
+const inStock=()=>S.rewards.filter(r=>!r.off);
 const days=()=>Math.min(7,Math.max(1,Math.round(+S.days||4)));
 const wk=c=>{const w=Math.round(c/days()*2)/2;return w<=0.5?'half a week':w===1?'1 week':(w%1?w.toFixed(1):w)+' weeks'};
 function guide(){const D=days();const pence=S.money.on?Math.round(100/rate()):0;
@@ -214,7 +217,7 @@ return `<section class="card psec"><h3>Star guide</h3><p class="small" style="ma
 <p class="gh">How she earns</p><table class="gt"><tr><td>Each Big Reset mission</td><td>1</td></tr><tr><td>Whole Big Reset (8 missions)</td><td>8</td></tr><tr><td>5-Minute Reset, once a day</td><td>1</td></tr><tr><td>Bonus: started a reset by herself</td><td>+1</td></tr><tr><td>Bonus: Saturday reset</td><td>+3</td></tr><tr><td>Bonus: full week of resets</td><td>+3</td></tr></table>
 <p class="gh">What a week is worth</p><table class="gt"><tr><td>Steady week<div class="s">every reset done</div></td><td>${D} stars</td></tr><tr><td>Great week<div class="s">every reset, started by herself, plus both weekly bonuses</div></td><td>${D*2+6} stars</td></tr></table>
 <p class="gh">Suggested prices</p><table class="gt"><tr><td>Small treat<div class="s">about 1 steady week</div></td><td>${D} stars</td></tr><tr><td>Medium treat<div class="s">about 3 steady weeks</div></td><td>${D*3} stars</td></tr><tr><td>Big reward<div class="s">about 7 steady weeks, or ${Math.ceil(D*7/(D*2+6))} great weeks</div></td><td>${D*7} stars</td></tr></table>
-<p class="gh">Your menu in weeks of effort</p><table class="gt">${[...S.rewards].sort((a,b)=>a.c-b.c).map(r=>`<tr><td>${esc(r.n)}<div class="s">${r.c} stars</div></td><td>${wk(r.c)}</td></tr>`).join('')}</table>
+<p class="gh">Your menu in weeks of effort</p><table class="gt">${[...S.rewards].sort((a,b)=>a.c-b.c).map(r=>`<tr><td>${esc(r.n)}<div class="s">${r.c} stars${r.off?' · not in stock':''}</div></td><td>${wk(r.c)}</td></tr>`).join('')}</table>
 ${pence?`<p class="small">At your pocket money rate, 1 star is worth ${pence}p.</p>`:''}<p class="small">Weeks are steady weeks. A great week earns about ${Math.round((D*2+6)/D*10)/10} times as much, mostly from the bonuses.</p></section>`}
 const SCREENS={
 home(){const done=S.big.done.filter(Boolean).length,dt=S.daily.last===today();
@@ -239,9 +242,10 @@ daily(){const t=today();if(S.daily.td!==t){S.daily.td=t;S.daily.ticks={}}const d
 return `${bar()}<article class="card mcard"><div class="micon">${ic('clock')}</div><h2>5-Minute Reset</h2><p class="lead">${did?'Done today. Brilliant! The star is once a day, so ask Mum to check it.':'Four quick jobs. Can you beat the clock?'}</p>${timerBlock(5)}
 <div class="ticks" style="margin-top:14px">${DAILY.map(x=>tickBtn('day',x.k,x.n,!!S.daily.ticks[x.k],x.i)).join('')}</div>
 <button class="go" data-act="daydone"${all&&!did?'':' disabled'}>${did?'Done for today':'I finished!'}</button><p class="small center">${S.daily.count} resets done so far · ${weekCount()} this week</p></article>`},
-shop(){const rs=[...S.rewards].sort((a,b)=>a.c-b.c);const tiers=[['Small treats',r=>r.c<10],['Bigger treats',r=>r.c>=10&&r.c<25],['Big rewards',r=>r.c>=25]];
+shop(){const rs=inStock().sort((a,b)=>a.c-b.c);const tiers=[['Small treats',r=>r.c<10],['Bigger treats',r=>r.c>=10&&r.c<25],['Big rewards',r=>r.c>=25]];
 let h=`${bar()}<h2 class="ph">Reward Shop</h2><p class="lead l">You have <b>${S.stars}</b> ${S.stars===1?'star':'stars'} to spend.</p>`;
 for(const [name,f] of tiers){const l=rs.filter(f);if(l.length)h+=`<section class="card"><h3>${name}</h3>${l.map(r=>rewardRow(r)).join('')}</section>`}
+if(!rs.length&&!S.money.on)h+=`<section class="card"><p class="lead l" style="margin:0">The shop is restocking! Keep collecting stars, and ask Mum what's coming.</p></section>`;
 if(S.money.on)h+=`<section class="card"><h3>Pocket money</h3>${rewardRow({id:'money',n:'£1 pocket money',c:rate()},true)}</section>`;
 const wait=S.requests.filter(q=>q.st==='wait'),no=S.requests.filter(q=>q.st==='no');
 h+=`<section class="card"><h3>Ask for a new reward</h3>${no.map(q=>`<div class="rw"><div class="rt"><b>${esc(q.n)}</b><small>Mum said not this time</small></div><button class="ghost nb" data-act="reqok" data-id="${esc(q.id)}">OK</button></div>`).join('')}${wait.map(q=>`<div class="rw"><span class="ti sm">${ic('gift')}</span><div class="rt"><b>${esc(q.n)}</b><small>Waiting for Mum to decide</small></div></div>`).join('')}${wait.length<5?`<p class="small" style="margin:${wait.length||no.length?'10px':'0'} 0 6px">Got an idea? Mum will decide how many stars it costs.</p><form class="req" id="reqform"><input id="reqtext" type="text" maxlength="60" placeholder="I would like..." aria-label="Your reward idea" autocomplete="off"><button class="buy" type="submit">Send</button></form>`:'<p class="small">You have 5 ideas waiting. Mum needs to answer those first.</p>'}</section>`;
@@ -253,7 +257,7 @@ ${S.requests.some(q=>q.st==='wait')?`<section class="card psec"><h3>Reward ideas
 <section class="card psec"><h3>Rewards to give</h3>${owed.length?owed.map(o=>`<div class="rw"><div class="rt"><b>${esc(o.n)}</b><small>${o.c} stars · ${when(o.t)}</small></div><button class="buy" data-act="given" data-id="${esc(o.id)}">Given</button></div>`).join(''):'<p class="small">Nothing waiting.</p>'}</section>
 <section class="card psec"><h3>Bonus stars</h3><div class="btns"><button class="ghost" data-act="bonus" data-n="1" data-x="Started a reset by herself">+1 Started by herself</button><button class="ghost" data-act="bonus" data-n="3" data-x="Saturday weekly reset">+3 Saturday reset</button><button class="ghost" data-act="bonus" data-n="3" data-x="A full week of resets">+3 Full week</button><button class="ghost" data-act="bonus" data-n="-1" data-x="Correction">−1 Fix a mistake</button></div><p class="small">Only take a star off to fix a wrong tap, never as a punishment.</p></section>
 ${guide()}
-<section class="card psec"><h3>Reward menu</h3><p class="small" style="margin:0 0 10px">Write it with her. Changes save as you go.</p>${S.rewards.map(r=>`<div class="erow"><input type="text" aria-label="Reward name" maxlength="60" data-ed="n" data-id="${esc(r.id)}" value="${esc(r.n)}"><input type="number" aria-label="Stars for ${esc(r.n)}" min="1" max="999" inputmode="numeric" data-ed="c" data-id="${esc(r.id)}" value="${+r.c}"><button class="x" data-act="delrw" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.n)}">×</button></div>`).join('')}<button class="ghost" data-act="addrw">Add a reward</button></section>
+<section class="card psec"><h3>Reward menu</h3><p class="small" style="margin:0 0 4px">Write it with her. Changes save as you go. Only rewards marked In stock show in her shop; the rest are saved for another day.</p><p class="stkn">${inStock().length} of ${S.rewards.length} in her shop now</p><div class="btns" style="margin:0 0 6px"><button class="ghost" data-act="stockall" data-v="1">All in stock</button><button class="ghost" data-act="stockall" data-v="0">None in stock</button></div>${S.rewards.map(r=>`<div class="erow${r.off?' oos':''}"><input class="en" type="text" aria-label="Reward name" maxlength="60" data-ed="n" data-id="${esc(r.id)}" value="${esc(r.n)}"><div class="er2"><input type="number" aria-label="Stars for ${esc(r.n)}" min="1" max="999" inputmode="numeric" data-ed="c" data-id="${esc(r.id)}" value="${+r.c}"><button class="stk${r.off?'':' on'}" data-act="stock" data-id="${esc(r.id)}" aria-pressed="${!r.off}">${r.off?'Not in stock':'In stock'}</button><button class="x" data-act="delrw" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.n)}">×</button></div></div>`).join('')}<button class="ghost" data-act="addrw">Add a reward</button></section>
 <section class="card psec"><h3>Pocket money</h3><label class="sw"><input type="checkbox" data-ed="money"${S.money.on?' checked':''}> Let her swap stars for pocket money</label><label class="inl">Stars for £1 <input type="number" min="1" max="100" inputmode="numeric" data-ed="rate" value="${rate()}"></label><p class="small">Off by default. When on, £1 shows in her shop and you pay it when you tap Given.</p></section>
 <section class="card psec"><h3>Big Reset</h3><p class="small" style="margin:0">${S.big.done.filter(Boolean).length} of 8 missions done.</p><button class="ghost" data-act="restart">${V.cr?'Tap again to confirm':'Start a new Big Reset'}</button></section>
 <section class="card psec"><h3>Settings</h3><label class="inl" style="margin:0 0 6px">Child&#39;s name <input type="text" maxlength="24" data-ed="name" value="${esc(S.name||'')}" style="width:auto;flex:1"></label><p class="small" style="margin:0 0 8px">Only saved on this device, never online.</p><label class="sw"><input type="checkbox" data-ed="sound"${S.sound?' checked':''}> Sounds</label><button class="ghost" data-act="newpin">Change PIN</button></section>
@@ -289,7 +293,7 @@ if(P.mode==='enter'){if(P.buf===S.pin){V.pin=null;paintModal();proceed(P.then)}e
 else if(P.mode==='set1'){P.first=P.buf;P.buf='';P.mode='set2';paintModal()}
 else{if(P.buf===P.first){S.pin=P.buf;save();V.pin=null;paintModal();if(P.then==='newpin')toast('PIN saved');else proceed(P.then)}else{P.mode='set1';P.buf='';P.first='';P.err="Those didn't match. Start again.";P.shake=true;paintModal()}}},160)}
 function proceed(then){if(then==='buy')finishBuy();else if(then==='parent'){V.unlocked=true;go('parent')}}
-function finishBuy(){const id=V.pend;V.pend=null;const r=id==='money'?{n:'£1 pocket money',c:rate()}:S.rewards.find(x=>x.id===id);if(!r||S.stars<r.c)return;S.stars-=r.c;S.owed.unshift({id:uid(),n:r.n,c:r.c,t:Date.now(),g:false});S.log.unshift({t:Date.now(),x:'Bought: '+r.n,d:-r.c});if(S.log.length>40)S.log.length=40;save();render();celebrate('Yay!',r.n)}
+function finishBuy(){const id=V.pend;V.pend=null;const r=id==='money'?{n:'£1 pocket money',c:rate()}:S.rewards.find(x=>x.id===id&&!x.off);if(!r||S.stars<r.c)return;S.stars-=r.c;S.owed.unshift({id:uid(),n:r.n,c:r.c,t:Date.now(),g:false});S.log.unshift({t:Date.now(),x:'Bought: '+r.n,d:-r.c});if(S.log.length>40)S.log.length=40;save();render();celebrate('Yay!',r.n)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const d=b.dataset;
 switch(d.act){
@@ -320,6 +324,8 @@ case 'cancelclear':V.ch=false;render();break;
 case 'reqok':S.requests=S.requests.filter(q=>q.id!==d.id);save();render();break;
 case 'reqadd':{if(!V.unlocked)return;const q=S.requests.find(x=>x.id===d.id&&x.st==='wait');if(!q)return;const el=document.getElementById('rq-'+q.id);const c=Math.round(+(el&&el.value)||0);if(c<1||c>999){toast('Set the stars first');if(el)el.focus();return}S.rewards.push({id:uid(),n:q.n,c,mine:true});S.requests=S.requests.filter(x=>x.id!==q.id);logOnly('Added her idea: '+q.n+' ('+c+' stars)');save();render();toast('Added to her shop');break}
 case 'reqno':{if(!V.unlocked)return;const q=S.requests.find(x=>x.id===d.id);if(!q)return;q.st='no';logOnly('Not this time: '+q.n);save();render();toast('She will see: not this time');break}
+case 'stock':{if(!V.unlocked)return;const r=S.rewards.find(x=>x.id===d.id);if(!r)return;r.off=!r.off;save();render();toast(r.off?'Saved for another day':'Now in her shop');break}
+case 'stockall':{if(!V.unlocked)return;const on=d.v==='1';S.rewards.forEach(r=>{r.off=!on});save();render();toast(on?'Everything in stock':'Shop emptied for now');break}
 case 'cancelreset':V.crs=false;render();break;
 case 'newpin':V.pin={mode:'set1',buf:'',first:'',err:'',then:'newpin'};paintModal();break;
 }});
