@@ -110,6 +110,9 @@ input[type=text],input[type=number],.erow input{font:700 16px Nunito,sans-serif;
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .fP{fill:var(--plum)}.fG{fill:var(--gold)}.fGD{fill:var(--golddeep)}.fM{fill:var(--mint)}.fR{fill:var(--rose)}.fW{fill:var(--white)}
+.fS{fill:light-dark(#e2dcec,#8f87a3)}.sS{stroke:light-dark(#8c8499,#cfc8dc)}
+.pp{display:inline-flex;align-items:center;gap:2px;margin-left:8px;color:var(--soft);font-size:18px}.pp svg{width:22px;height:22px}
+.nb{flex:none;min-height:48px;padding:0 12px}.go.sm{min-height:56px;font-size:22px}
 .sP{stroke:var(--plum)}.sGD{stroke:var(--golddeep)}.sW{stroke:var(--white)}
 </style>
 </head>
@@ -135,6 +138,7 @@ clock:'<path class="sP" stroke-width="4" stroke-linecap="round" d="M25 6h14"/><c
 gift:'<rect class="fR sP" stroke-width="3" x="10" y="27" width="44" height="29" rx="4"/><rect class="fR sP" stroke-width="3" x="7" y="19" width="50" height="10" rx="3"/><path class="sP" stroke-width="5" d="M32 19v37"/><path class="sP" fill="none" stroke-width="3" d="M32 19c-4-10-16-10-14-3s14 3 14 3c4-10 16-10 14-3s-14 3-14 3"/>',
 coin:'<circle class="fG sGD" stroke-width="3" cx="32" cy="32" r="24"/><text class="fGD" x="32" y="43" text-anchor="middle" font-size="30" font-weight="800" font-family="Nunito,sans-serif">£</text>',
 camera:'<path class="fP" d="M22 18l4-7h12l4 7z"/><rect class="fP" x="6" y="18" width="52" height="36" rx="8"/><circle class="fW" cx="32" cy="36" r="11"/><circle class="fM" cx="32" cy="36" r="6"/>',
+silver:'<path class="fS sS" stroke-width="2.5" stroke-linejoin="round" d="M32 4l8.2 17.6 19.3 2.2-14.3 13.1 3.9 19-17.1-9.6-17.1 9.6 3.9-19L4.5 23.8l19.3-2.2z"/>',
 lock:'<path class="sP" fill="none" stroke-width="5" d="M22 30v-8a10 10 0 0 1 20 0v8"/><rect class="fP" x="14" y="28" width="36" height="28" rx="6"/>'
 };
 const ic=n=>`<svg viewBox="0 0 64 64" aria-hidden="true">${I[n]||''}</svg>`;
@@ -164,8 +168,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+pad2(s%60)};
 const when=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+pad2(d.getHours())+':'+pad2(d.getMinutes())};
 
-function fresh(){return {v:1,updated:0,stars:0,earned:0,big:{done:[false,false,false,false,false,false,false,false],complete:false},daily:{last:'',td:'',ticks:{},count:0,dates:[]},log:[],rewards:REW.map(r=>({...r})),owed:[],pin:'',money:{on:false,rate:10},sound:true,name:''}}
-function norm(o){const f=fresh();if(!o||typeof o!=='object')return f;const s={...f,...o};s.big={...f.big,...(o.big||{})};if(!Array.isArray(s.big.done)||s.big.done.length!==8)s.big.done=f.big.done;s.daily={...f.daily,...(o.daily||{})};if(!s.daily.ticks||typeof s.daily.ticks!=='object')s.daily.ticks={};if(!Array.isArray(s.daily.dates))s.daily.dates=[];s.money={...f.money,...(o.money||{})};for(const k of ['log','rewards','owed'])if(!Array.isArray(s[k]))s[k]=f[k];s.stars=Math.max(0,Math.round(+s.stars||0));s.updated=+s.updated||0;return s}
+function fresh(){return {v:1,updated:0,stars:0,earned:0,big:{done:[false,false,false,false,false,false,false,false],complete:false},daily:{last:'',td:'',ticks:{},count:0,dates:[]},log:[],rewards:REW.map(r=>({...r})),owed:[],pending:[],retry:[],pin:'',money:{on:false,rate:10},sound:true,name:''}}
+function norm(o){const f=fresh();if(!o||typeof o!=='object')return f;const s={...f,...o};s.big={...f.big,...(o.big||{})};if(!Array.isArray(s.big.done)||s.big.done.length!==8)s.big.done=f.big.done;s.daily={...f.daily,...(o.daily||{})};if(!s.daily.ticks||typeof s.daily.ticks!=='object')s.daily.ticks={};if(!Array.isArray(s.daily.dates))s.daily.dates=[];s.money={...f.money,...(o.money||{})};for(const k of ['log','rewards','owed','pending','retry'])if(!Array.isArray(s[k]))s[k]=f[k];s.stars=Math.max(0,Math.round(+s.stars||0));s.updated=+s.updated||0;return s}
 function load(){try{const t=localStorage.getItem(KEY);if(t)return norm(JSON.parse(t))}catch(e){}return fresh()}
 let S=load();
 
@@ -183,7 +187,7 @@ function logOnly(x){S.log.unshift({t:Date.now(),x,d:0});if(S.log.length>40)S.log
 const app=document.getElementById('app'),modal=document.getElementById('modal');
 let V={s:'home',m:0,t:{end:0,total:0,rang:false},fin:{},tip:false,unlocked:false,pin:null,pend:null,cr:false,busy:false,brk:false};
 
-const pill=()=>`<span class="pill" aria-label="${S.stars} stars">${ic('star')}<span>${S.stars}</span></span>`;
+const pill=()=>{const q=S.pending.length;return `<span class="pill" aria-label="${S.stars} gold stars${q?', '+q+' silver waiting':''}">${ic('star')}<span>${S.stars}</span>${q?`<span class="pp">${ic('silver')}${q}</span>`:''}</span>`};
 const bar=label=>`<header class="top"><button class="back" data-act="go" data-s="home">${BACK}<span>${label||'Home'}</span></button>${pill()}</header>`;
 function nextReward(){const up=S.rewards.filter(r=>r.c>S.stars).sort((a,b)=>a.c-b.c)[0];const can=S.rewards.filter(r=>r.c<=S.stars).length;
 if(!up)return S.rewards.length?'<p class="nx2">You can get any reward in the shop!</p>':'';
@@ -201,23 +205,24 @@ home(){const done=S.big.done.filter(Boolean).length,dt=S.daily.last===today();
 return `<header class="top"><h1>${S.name?esc(S.name)+'&#39;s ':''}Room Quest</h1>${pill()}</header>
 <section class="card jar"><div class="jstar">${ic('star')}</div><div><p class="big"><b>${S.stars}</b> ${S.stars===1?'star':'stars'}</p>${nextReward()}</div></section>
 <button class="tile hero" data-act="big"><span class="ti">${ic('bed')}</span><span><b>Tonight's Big Reset</b><small>${S.big.complete?'All 8 missions done!':done+' of 8 missions done'}</small></span>${CHEV}</button>
-<button class="tile" data-act="go" data-s="daily"><span class="ti">${ic('clock')}</span><span><b>5-Minute Reset</b><small>${dt?'Done today. Star earned!':'Four quick jobs before story time'}</small></span>${CHEV}</button>
+<button class="tile" data-act="go" data-s="daily"><span class="ti">${ic('clock')}</span><span><b>5-Minute Reset</b><small>${dt?'Done today!':'Four quick jobs before story time'}</small></span>${CHEV}</button>
 <button class="tile" data-act="go" data-s="shop"><span class="ti">${ic('gift')}</span><span><b>Reward Shop</b><small>Spend your stars</small></span>${CHEV}</button>
-${owedBox()}<div class="foot"><button class="link" data-act="parent">${ic('lock')}Grown-ups</button><p class="sync" id="sync"></p></div>`},
+${S.retry.length?`<p class="tip" style="margin:0 0 14px">Mum says nearly there! Have another go at: ${S.retry.map(i=>MISSIONS[i].n).join(', ')}</p>`:''}${S.pending.length?`<button class="tile" data-act="parent"><span class="ti">${ic('silver')}</span><span><b>Mum, check my stars</b><small>${S.pending.length} silver ${S.pending.length===1?'star':'stars'} waiting to turn gold</small></span>${CHEV}</button>`:''}${owedBox()}<div class="foot"><button class="link" data-act="parent">${ic('lock')}Grown-ups</button><p class="sync" id="sync"></p></div>`},
 mission(){const m=MISSIONS[V.m],fin=!!m.checks,done=S.big.done[V.m],ready=!fin||S.big.done.slice(0,7).every(Boolean),ok=ready&&(!fin||m.checks.every((c,i)=>V.fin[i]));
 const dots=MISSIONS.map((x,i)=>`<button data-act="jump" data-i="${i}" class="${S.big.done[i]?'on':''}${i===V.m?' now':''}" aria-label="Mission ${i+1}: ${x.n}${S.big.done[i]?', done':''}"${i===V.m?' aria-current="step"':''}><i></i></button>`).join('');
 const nav=`<div class="mnav"><button class="ghost" data-act="jump" data-i="${V.m-1}"${V.m===0?' disabled':''}>Back</button><button class="ghost" data-act="jump" data-i="${V.m+1}"${V.m===7?' disabled':''}>Next</button></div>`;
-const act=done?`<p class="calm">Done! You got a star for this one.</p><button class="go" data-act="resume">${S.big.done.every(Boolean)?'See my finished room':'Next mission to do'}</button>`:`${m.min?timerBlock(m.min):'<p class="calm">No clock for this one. Stairs are for walking.</p>'}<button class="go" data-act="did"${ok?'':' disabled'}>I did it!</button><button class="link" data-act="tip">I'm stuck</button>`;
+const waiting=S.pending.some(q=>q.k==='big'&&q.m===V.m);
+const act=done?`<p class="calm">${waiting?'Done! Your silver star is waiting for Mum to check.':'Done! You got a gold star for this one.'}</p><button class="go" data-act="resume">${S.big.done.every(Boolean)?'See my finished room':'Next mission to do'}</button>`:`${m.min?timerBlock(m.min):'<p class="calm">No clock for this one. Stairs are for walking.</p>'}<button class="go" data-act="did"${ok?'':' disabled'}>I did it!</button><button class="link" data-act="tip">I'm stuck</button>`;
 const body=fin&&!ready&&!done?`<p class="lead">This is the last mission. Finish the other seven first, then come back here.</p>`:fin?`<p class="lead">Stand at the door and check each one.</p><div class="ticks">${m.checks.map((c,i)=>tickBtn('fin',i,c,!!V.fin[i])).join('')}</div>`:`<ol class="steps">${m.steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join('')}</ol>`;
 return `${bar()}<nav class="dots" aria-label="Missions">${dots}</nav>${nav}
 <article class="card mcard"><div class="micon">${ic(m.i)}</div><p class="kicker">Mission ${V.m+1} of 8${done?' · done':''}</p><h2>${m.n}</h2>${body}${act}
-${V.tip&&!done?'<p class="tip">Pick up just one thing. Then one more. Mum can hold the bag or hand you things, but you put them away.</p>':''}</article>`},
-brk(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><p class="kicker">4 of 8 missions done</p><h2>Halfway there!</h2><p class="lead">Snack break! Go and stand at the door. Look how much you've already done.</p>${timerBlock(5)}<button class="go" data-act="resume">Next mission</button></article>`},
-done(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><h2>Room Reset complete!</h2><p class="lead">You did all 8 missions yourself. That's 8 stars!</p><div class="photo">${ic('camera')}<p><b>One last thing:</b> ask Mum to take your reset photo. You in your tidy room, doing a thumbs up!</p></div><button class="go" data-act="go" data-s="shop">Spend my stars</button><button class="link" data-act="jump" data-i="0">Look back at my missions</button><br><button class="link" data-act="go" data-s="home">Back home</button></article>`},
+${S.retry.includes(V.m)&&!done?'<p class="tip">Mum says nearly there! Have another go.</p>':''}${V.tip&&!done?'<p class="tip">Pick up just one thing. Then one more. Mum can hold the bag or hand you things, but you put them away.</p>':''}</article>`},
+brk(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><p class="kicker">4 of 8 missions done</p><h2>Halfway there!</h2><p class="lead">Snack break! Go and stand at the door. Look how much you've already done.</p>${timerBlock(5)}<button class="go" data-act="resume">Next mission</button>${S.pending.length?'<button class="link" data-act="parent">Mum, check my stars so far</button>':''}</article>`},
+done(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><h2>Room Reset complete!</h2><p class="lead">You did all 8 missions yourself!${S.pending.length?' Now ask Mum to check them and turn your silver stars gold.':''}</p>${S.pending.length?'<button class="go" data-act="parent">Mum, check my stars</button>':''}<div class="photo">${ic('camera')}<p><b>One last thing:</b> ask Mum to take your reset photo. You in your tidy room, doing a thumbs up!</p></div><button class="go" data-act="go" data-s="shop">Spend my stars</button><button class="link" data-act="jump" data-i="0">Look back at my missions</button><br><button class="link" data-act="go" data-s="home">Back home</button></article>`},
 daily(){const t=today();if(S.daily.td!==t){S.daily.td=t;S.daily.ticks={}}const did=S.daily.last===t,all=DAILY.every(x=>S.daily.ticks[x.k]);
-return `${bar()}<article class="card mcard"><div class="micon">${ic('clock')}</div><h2>5-Minute Reset</h2><p class="lead">${did?'Done today. Brilliant! You can do it again, but the star is once a day.':'Four quick jobs. Can you beat the clock?'}</p>${timerBlock(5)}
+return `${bar()}<article class="card mcard"><div class="micon">${ic('clock')}</div><h2>5-Minute Reset</h2><p class="lead">${did?'Done today. Brilliant! The star is once a day, so ask Mum to check it.':'Four quick jobs. Can you beat the clock?'}</p>${timerBlock(5)}
 <div class="ticks" style="margin-top:14px">${DAILY.map(x=>tickBtn('day',x.k,x.n,!!S.daily.ticks[x.k],x.i)).join('')}</div>
-<button class="go" data-act="daydone"${all&&!did?'':' disabled'}>${did?'Star earned today':'I finished!'}</button><p class="small center">${S.daily.count} resets done so far · ${weekCount()} this week</p></article>`},
+<button class="go" data-act="daydone"${all&&!did?'':' disabled'}>${did?'Done for today':'I finished!'}</button><p class="small center">${S.daily.count} resets done so far · ${weekCount()} this week</p></article>`},
 shop(){const rs=[...S.rewards].sort((a,b)=>a.c-b.c);const tiers=[['Small treats',r=>r.c<10],['Bigger treats',r=>r.c>=10&&r.c<25],['Big rewards',r=>r.c>=25]];
 let h=`${bar()}<h2 class="ph">Reward Shop</h2><p class="lead l">You have <b>${S.stars}</b> ${S.stars===1?'star':'stars'} to spend.</p>`;
 for(const [name,f] of tiers){const l=rs.filter(f);if(l.length)h+=`<section class="card"><h3>${name}</h3>${l.map(r=>rewardRow(r)).join('')}</section>`}
@@ -225,6 +230,7 @@ if(S.money.on)h+=`<section class="card"><h3>Pocket money</h3>${rewardRow({id:'mo
 return h+owedBox()},
 parent(){if(!V.unlocked)return SCREENS.home();const owed=S.owed.filter(o=>!o.g);
 return `${bar('Lock and go home')}<h2 class="ph">Grown-ups</h2><p class="lead l">Your child runs the app. You give rewards, add bonus stars and edit the menu here.</p>
+<section class="card psec"><h3>Stars to check</h3>${S.pending.length?`<p class="small" style="margin:0 0 6px">Have a look, then turn each silver star gold. Not yet sends it back for her to finish.</p>${S.pending.map(q=>`<div class="rw"><div class="rt"><b>${esc(q.x)}</b><small>${when(q.t)}</small></div><button class="buy" data-act="approve" data-id="${esc(q.id)}">Yes</button><button class="ghost nb" data-act="reject" data-id="${esc(q.id)}">Not yet</button></div>`).join('')}${S.pending.length>1?`<button class="go sm" data-act="approveall">Approve all ${S.pending.length}</button>`:''}`:'<p class="small">Nothing to check.</p>'}</section>
 <section class="card psec"><h3>Rewards to give</h3>${owed.length?owed.map(o=>`<div class="rw"><div class="rt"><b>${esc(o.n)}</b><small>${o.c} stars · ${when(o.t)}</small></div><button class="buy" data-act="given" data-id="${esc(o.id)}">Given</button></div>`).join(''):'<p class="small">Nothing waiting.</p>'}</section>
 <section class="card psec"><h3>Bonus stars</h3><div class="btns"><button class="ghost" data-act="bonus" data-n="1" data-x="Started a reset by herself">+1 Started by herself</button><button class="ghost" data-act="bonus" data-n="3" data-x="Saturday weekly reset">+3 Saturday reset</button><button class="ghost" data-act="bonus" data-n="3" data-x="A full week of resets">+3 Full week</button><button class="ghost" data-act="bonus" data-n="-1" data-x="Correction">−1 Fix a mistake</button></div><p class="small">Only take a star off to fix a wrong tap, never as a punishment.</p></section>
 <section class="card psec"><h3>Reward menu</h3><p class="small" style="margin:0 0 10px">Write it with her. Changes save as you go.</p>${S.rewards.map(r=>`<div class="erow"><input type="text" aria-label="Reward name" maxlength="60" data-ed="n" data-id="${esc(r.id)}" value="${esc(r.n)}"><input type="number" aria-label="Stars for ${esc(r.n)}" min="1" max="999" inputmode="numeric" data-ed="c" data-id="${esc(r.id)}" value="${+r.c}"><button class="x" data-act="delrw" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.n)}">×</button></div>`).join('')}<button class="ghost" data-act="addrw">Add a reward</button></section>
@@ -272,11 +278,11 @@ case 'big':if(S.big.complete)go('done');else nextMission();break;
 case 'tip':V.tip=!V.tip;render();break;
 case 'timer':if(V.t.end)V.t={end:0,total:0,rang:false};else{const ms=(+d.min||1)*60000;V.t={end:Date.now()+ms,total:ms,rang:false};chime([523])}render();break;
 case 'tick':if(d.g==='fin')V.fin[d.k]=!V.fin[d.k];else{S.daily.td=today();S.daily.ticks[d.k]=!S.daily.ticks[d.k];save()}chime([659]);render();break;
-case 'did':{if(V.busy)return;V.busy=true;const m=MISSIONS[V.m];if(!S.big.done[V.m]){S.big.done[V.m]=true;addStars(1,'Big Reset: '+m.n)}const all=S.big.done.every(Boolean);if(all)S.big.complete=true;save();celebrate('+1 star!',m.p);app.querySelector('.go').disabled=true;
+case 'did':{if(V.busy)return;V.busy=true;const m=MISSIONS[V.m];if(!S.big.done[V.m]){S.big.done[V.m]=true;S.retry=S.retry.filter(i=>i!==V.m);S.pending.push({id:uid(),k:'big',m:V.m,x:'Big Reset: '+m.n,n:1,t:Date.now()})}const all=S.big.done.every(Boolean);if(all)S.big.complete=true;save();celebrate('+1 silver star!',m.p);app.querySelector('.go').disabled=true;
 setTimeout(()=>{V.busy=false;V.fin={};if(all)go('done');else if(S.big.done.filter(Boolean).length===4&&!V.brk){V.brk=true;go('brk')}else nextMission()},1500);break}
 case 'resume':nextMission();break;
 case 'jump':{const i=+d.i;if(i<0||i>7||V.busy)return;V.m=i;V.fin={};go('mission');break}
-case 'daydone':{const t=today();if(S.daily.last===t||!DAILY.every(x=>S.daily.ticks[x.k]))return;S.daily.last=t;S.daily.count=(+S.daily.count||0)+1;S.daily.dates=[t,...S.daily.dates.filter(x=>x!==t)].slice(0,60);addStars(1,'5-Minute Reset');save();render();celebrate('+1 star!','Room reset done!');break}
+case 'daydone':{const t=today();if(S.daily.last===t||!DAILY.every(x=>S.daily.ticks[x.k]))return;S.daily.last=t;S.daily.count=(+S.daily.count||0)+1;S.daily.dates=[t,...S.daily.dates.filter(x=>x!==t)].slice(0,60);S.pending.push({id:uid(),k:'day',d:t,x:'5-Minute Reset',n:1,t:Date.now()});save();render();celebrate('+1 silver star!','Ask Mum to check');break}
 case 'buy':V.pend=d.id;openPin('buy');break;
 case 'parent':if(V.unlocked)go('parent');else openPin('parent');break;
 case 'key':pinKey(d.k);break;
@@ -287,6 +293,8 @@ case 'addrw':S.rewards.push({id:uid(),n:'New reward',c:5});save();render();break
 case 'delrw':S.rewards=S.rewards.filter(r=>r.id!==d.id);save();render();break;
 case 'restart':if(!V.cr){V.cr=true;render();return}S.big={done:[false,false,false,false,false,false,false,false],complete:false};V.brk=false;V.cr=false;logOnly('New Big Reset started');save();render();toast('Big Reset is ready');break;
 case 'resetstars':{if(!V.unlocked||!S.stars)return;if(!V.crs){V.crs=true;render();return}const n=S.stars;S.stars=0;V.crs=false;S.log.unshift({t:Date.now(),x:'Stars reset by a grown-up',d:-n});if(S.log.length>40)S.log.length=40;save();render();toast('Stars reset to 0');break}
+case 'approve':case 'approveall':{if(!V.unlocked)return;const list=d.act==='approveall'?[...S.pending]:S.pending.filter(q=>q.id===d.id);if(!list.length)return;for(const q of list)addStars(q.n,q.x);const ids=list.map(q=>q.id);S.pending=S.pending.filter(q=>!ids.includes(q.id));save();render();toast(list.length===1?'+1 gold star':'+'+list.length+' gold stars');chime([784,1047,1319]);break}
+case 'reject':{if(!V.unlocked)return;const q=S.pending.find(x=>x.id===d.id);if(!q)return;S.pending=S.pending.filter(x=>x.id!==q.id);if(q.k==='big'){S.big.done[q.m]=false;S.big.complete=false;if(!S.retry.includes(q.m))S.retry.push(q.m)}else if(q.k==='day'&&S.daily.last===q.d){S.daily.last='';S.daily.count=Math.max(0,(+S.daily.count||0)-1);S.daily.dates=S.daily.dates.filter(x=>x!==q.d);S.daily.ticks={}}logOnly('Not yet: '+q.x);save();render();toast('Sent back to finish');break}
 case 'cancelreset':V.crs=false;render();break;
 case 'newpin':V.pin={mode:'set1',buf:'',first:'',err:'',then:'newpin'};paintModal();break;
 }});
