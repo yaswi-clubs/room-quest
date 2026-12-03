@@ -74,6 +74,7 @@ h3{font:800 22px/1.2 'Baloo 2',ui-rounded,sans-serif;margin:0 0 10px;color:var(-
 .ghost{min-height:48px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:800;font-size:16px;padding:0 18px}
 .link{background:none;border:0;color:var(--plum);font-weight:800;font-size:16px;text-decoration:underline;text-underline-offset:3px;min-height:44px;margin-top:8px}
 .link svg{width:18px;height:18px;vertical-align:-3px;margin-right:4px}
+.calm{background:var(--mint);color:var(--minti);border-radius:14px;padding:12px 14px;font-weight:800;margin:4px auto 0;max-width:400px}
 .tip{background:var(--rose);border-radius:14px;padding:12px 14px;font-weight:700;text-align:left;margin:8px 0 0}
 .ticks{display:grid;gap:8px;margin:0 auto 6px;max-width:420px}
 .tick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;min-height:64px;font-weight:800;font-size:18px;line-height:1.25}
@@ -145,13 +146,13 @@ const MISSIONS=[
 {n:'Bed Rescue',i:'bed',min:3,steps:['Put the duvet back on the bed','Pillow at the top','Two favourite soft toys on the pillow'],p:'The bed looks amazing!'},
 {n:'Rubbish Hunt',i:'bin',min:3,steps:['Find every wrapper, scrap and broken bit','Put it all in the rubbish bag','Check under the bed and the desk too'],p:'All the rubbish is gone!'},
 {n:'Laundry Sweep',i:'shirt',min:5,steps:['Find every piece of clothing','Dirty clothes go in the basket','Clean clothes get folded or hung up'],p:'Clothes all sorted!'},
-{n:'Kitchen Run',i:'cup',min:2,steps:['Find cups, mugs, glasses and bottles','Grab your lunchbox too','Carry them all to the kitchen'],p:'Kitchen run done!'},
+{n:'Kitchen Run',i:'cup',min:0,steps:['Put cups, bottles and your lunchbox in the kitchen bag','Walk down the stairs, one hand on the rail','Walk back up. No running, no rush!'],p:'Kitchen run done safely!'},
 {n:'Toy Roundup',i:'bear',min:3,steps:['Find every soft toy','Take them all to the toy house','Tuck them in neatly'],p:'All the toys are home!'},
 {n:'Bags and Hooks',i:'bag',min:2,steps:['School bag on its hook','Dressing gown on its hook','Shoes in pairs by the wall'],p:'Everything is hung up!'},
 {n:'Craft Patrol',i:'pencil',min:6,steps:['Pens and pencils in the pot','Bracelet kit and stickers in the craft box','Drawings and papers in the tray'],p:'Your desk looks smart!'},
 {n:'Final Look',i:'look',min:1,checks:['Bed made','Floor clear','Nothing under the bed','Desk tidy'],p:'You did the whole room!'}
 ];
-const DAILY=[{k:'c',n:'Clothes in the basket',i:'shirt'},{k:'t',n:'Toys home',i:'bear'},{k:'u',n:'Cups to the kitchen',i:'cup'},{k:'d',n:'Desk: pot, box and tray',i:'pencil'}];
+const DAILY=[{k:'c',n:'Clothes in the basket',i:'shirt'},{k:'t',n:'Toys home',i:'bear'},{k:'u',n:'Cups in the kitchen bag',i:'cup'},{k:'d',n:'Desk: pot, box and tray',i:'pencil'}];
 const REW=[{id:'r1',n:"Choose Friday's dinner",c:5},{id:'r2',n:'15 minutes extra story time',c:5},{id:'r3',n:'Pick the film',c:5},{id:'r4',n:'Bake something together',c:12},{id:'r5',n:'Craft afternoon with Mum',c:12},{id:'r6',n:'A new sticker sheet',c:12},{id:'r7',n:'A day out I plan',c:30},{id:'r8',n:'Later bedtime on a Saturday',c:30},{id:'r9',n:'Choose a new toy basket',c:30}];
 
 const pad2=n=>String(n).padStart(2,'0');
@@ -206,7 +207,7 @@ mission(){const m=MISSIONS[V.m],fin=!!m.checks,ok=!fin||m.checks.every((c,i)=>V.
 const dots=MISSIONS.map((x,i)=>`<i class="${S.big.done[i]?'on':''}${i===V.m?' now':''}"></i>`).join('');
 const body=fin?`<p class="lead">Stand at the door and check each one.</p><div class="ticks">${m.checks.map((c,i)=>tickBtn('fin',i,c,!!V.fin[i])).join('')}</div>`:`<ol class="steps">${m.steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join('')}</ol>`;
 return `${bar()}<div class="dots" role="img" aria-label="Mission ${V.m+1} of 8">${dots}</div>
-<article class="card mcard"><div class="micon">${ic(m.i)}</div><p class="kicker">Mission ${V.m+1} of 8</p><h2>${m.n}</h2>${body}${timerBlock(m.min)}
+<article class="card mcard"><div class="micon">${ic(m.i)}</div><p class="kicker">Mission ${V.m+1} of 8</p><h2>${m.n}</h2>${body}${m.min?timerBlock(m.min):'<p class="calm">No clock for this one. Stairs are for walking.</p>'}
 <button class="go" data-act="did"${ok?'':' disabled'}>I did it!</button><button class="link" data-act="tip">I'm stuck</button>
 ${V.tip?'<p class="tip">Pick up just one thing. Then one more. Mum can hold the bag or hand you things, but you put them away.</p>':''}</article>`},
 brk(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><p class="kicker">4 of 8 missions done</p><h2>Halfway there!</h2><p class="lead">Snack break! Go and stand at the door. Look how much you've already done.</p>${timerBlock(5)}<button class="go" data-act="resume">On to Mission 5</button></article>`},
