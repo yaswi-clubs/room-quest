@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" fill="#5b2a86"/>
-  <circle cx="512" cy="560" r="400" fill="#6d36a0"/>
-  <path d="M512 190 L838 448 V812 a44 44 0 0 1 -44 44 H230 a44 44 0 0 1 -44 -44 V448 Z" fill="#efe7ff" stroke="#efe7ff" stroke-width="44" stroke-linejoin="round"/>
-  <path d="M164 760 H860 V812 a66 66 0 0 1 -66 66 H230 a66 66 0 0 1 -66 -66 Z" fill="#dccdf5"/>
-  <path d="M512 380 l52.5 112.6 123.5 14.1 -91.5 83.8 25 121.6 L512 650.7 402.5 712.1 l25-121.6 -91.5-83.8 123.5-14.1z" fill="#ffc23d" stroke="#c98f00" stroke-width="18" stroke-linejoin="round"/>
-  <path d="M820 150 q10 48 58 58 q-48 10 -58 58 q-10 -48 -58 -58 q48 -10 58 -58z" fill="#ffc23d"/>
-  <path d="M190 240 q7 34 41 41 q-34 7 -41 41 q-7 -34 -41 -41 q34 -7 41 -41z" fill="#ffc23d"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#5b2a86"/><circle cx="512" cy="560" r="420" fill="#6d36a0"/><path d="M380 700 L300 960 L380 915 L420 990 L470 760 Z" fill="#ff9fbf"/><path d="M644 700 L724 960 L644 915 L604 990 L554 760 Z" fill="#ff9fbf"/><circle cx="512" cy="480" r="320" fill="#efe7ff"/><circle cx="512" cy="480" r="272" fill="none" stroke="#dccdf5" stroke-width="20"/><polygon points="512.0,260.0 574.2,409.4 735.5,422.4 612.6,527.7 650.1,685.1 512.0,600.8 373.9,685.1 411.4,527.7 288.5,422.4 449.8,409.4" fill="#ffc23d" stroke="#c98f00" stroke-width="22" stroke-linejoin="round"/><polygon points="497.9,377.5 524.1,440.1 591.8,445.7 540.4,490.0 555.9,556.0 497.9,520.9 439.9,556.0 455.4,490.0 404.0,445.7 471.7,440.1" fill="#ffd96b" opacity=".9"/><path d="M150 180 q8.0 32.0 40 40 q-32.0 8.0 -40 40 q-8.0 -32.0 -40 -40 q32.0 -8.0 40 -40z" fill="#ffc23d"/><path d="M880 200 q6.0 24.0 30 30 q-24.0 6.0 -30 30 q-6.0 -24.0 -30 -30 q24.0 -6.0 30 -30z" fill="#ffc23d"/></svg>
