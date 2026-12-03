@@ -1,6 +1,6 @@
 {
-  "name": "Room Quest",
-  "short_name": "Room Quest",
+  "name": "Star Quest",
+  "short_name": "Star Quest",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

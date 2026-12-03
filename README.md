@@ -1,6 +1,6 @@
-# Room Quest
+# Star Quest
 
-A small web app that helps a child tidy their own room and keep it tidy. The child uses it; a grown-up supervises.
+A small web app that helps a child build everyday habits: a tidy room, routines, homework and helping out, with stars to earn and a reward shop. The child uses it; a grown-up supervises.
 
 - **Big Reset:** 8 short missions, one on screen at a time, with an optional countdown and a halfway break.
 - **5-Minute Reset:** four daily jobs, one star a day.

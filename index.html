@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room Quest</title>
+<title>Star Quest</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Room Quest">
+<meta name="apple-mobile-web-app-title" content="Star Quest">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#5b2a86">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -130,12 +130,13 @@ input[type=text],input[type=number],.erow input{font:700 16px Nunito,sans-serif;
 .dchips{display:flex;gap:4px}.dchip{flex:1 1 0;min-width:0;padding:0;min-height:44px;border-radius:10px;border:2px dashed var(--line);background:transparent;font-weight:800;font-size:14px;color:var(--soft)}.dchip.on{background:var(--mint);border:2px solid var(--mint);color:var(--minti)}
 .gnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.gnav .ghost{background:var(--card);min-height:44px}
 .er2.nt{grid-template-columns:72px minmax(0,1fr) auto}.er2 input[type=date]{font:700 15px Nunito,sans-serif;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 6px;background:var(--bg);color:var(--ink);width:100%}
+.bk{width:100%;min-height:76px;margin:8px 0 4px;font:600 13px ui-monospace,Menlo,monospace;border:2px solid var(--line);border-radius:12px;padding:8px;background:var(--bg);color:var(--ink);resize:vertical;word-break:break-all}
 .nb{flex:none;min-height:48px;padding:0 12px}.go.sm{min-height:56px;font-size:22px}
 .sP{stroke:var(--plum)}.sGD{stroke:var(--golddeep)}.sW{stroke:var(--white)}
 </style>
 </head>
 <body>
-<main class="wrap" id="app"><h1>Room Quest</h1></main>
+<main class="wrap" id="app"><h1>Star Quest</h1></main>
 <div id="modal"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -282,7 +283,7 @@ function hwStatus(){hwDay();const n=hwToday().length;if(!n)return 'No homework t
 function jobsToday(){jobDay();return S.jobDay.n}
 const SCREENS={
 home(){const done=S.big.done.filter(Boolean).length,dt=S.daily.last===today();
-return `<header class="top"><h1>${S.name?esc(S.name)+'&#39;s ':''}Room Quest</h1>${pill()}</header>
+return `<header class="top"><h1>${S.name?esc(S.name)+'&#39;s ':''}Star Quest</h1>${pill()}</header>
 ${S.lvlup?`<section class="card lvup"><h3>Level up!</h3><p class="lead l" style="margin:0 0 4px">You're now a <b>${lv().n}</b>.</p><p class="lead l" style="margin:0 0 6px;font-weight:700">${lv().kid}</p><button class="go sm" data-act="lvok">Yay!</button></section>`:''}<section class="card jar"><div class="jstar">${ic('star')}</div><div><p class="lvl">Level ${lvn()} · ${lv().n}</p><p class="big"><b>${S.stars}</b> ${S.stars===1?'star':'stars'}</p>${goalBox()}</div></section>
 ${S.notes.map(n=>`<section class="card note ${n.ty==='loss'?'loss':'info'}"><p>${esc(n.x)}</p><button class="ghost nb" data-act="noteok" data-id="${esc(n.id)}">OK</button></section>`).join('')}${bigOpen()?`<button class="tile hero" data-act="big"><span class="ti">${ic('bed')}</span><span><b>Big Reset</b><small>${S.big.complete?'All 8 missions done!':done+' of 8 missions done'}</small></span>${CHEV}</button>`:''}
 <button class="tile" data-act="go" data-s="routines"><span class="ti">${ic('sun')}</span><span><b>Routines</b><small>${rtStatus()}</small></span>${CHEV}</button>
@@ -331,7 +332,7 @@ return h+owedBox()},
 parent(){if(!V.unlocked)return SCREENS.home();const owed=S.owed.filter(o=>!o.g);
 lossDay();
 return `${bar('Lock and go home')}<h2 class="ph">Grown-ups</h2><p class="lead l">Your child runs the app. You check stars, set levels and edit everything here.</p>
-<nav class="gnav">${[['g-check','Check'],['g-levels','Levels'],['g-rules','House rules'],['g-lists','Lists'],['g-shop','Shop'],['g-settings','Settings']].map(x=>`<button class="ghost" data-act="scroll" data-to="${x[0]}">${x[1]}</button>`).join('')}</nav>
+<nav class="gnav">${[['g-check','Check'],['g-levels','Levels'],['g-rules','House rules'],['g-lists','Lists'],['g-shop','Shop'],['g-settings','Settings'],['g-backup','Backup']].map(x=>`<button class="ghost" data-act="scroll" data-to="${x[0]}">${x[1]}</button>`).join('')}</nav>
 <section class="card psec" id="g-check"><h3>Stars to check</h3>${S.pending.length?`<p class="small" style="margin:0 0 6px">Have a look, then turn each silver star gold. Not yet sends it back for her to finish.</p>${S.pending.map(q=>`<div class="rw"><div class="rt"><b>${esc(q.x)}</b><small>${+q.n||1} ${(+q.n||1)===1?'star':'stars'} · ${when(q.t)}</small></div><button class="buy" data-act="approve" data-id="${esc(q.id)}">Yes</button><button class="ghost nb" data-act="reject" data-id="${esc(q.id)}">Not yet</button></div>`).join('')}${S.pending.length>1?`<button class="go sm" data-act="approveall">Approve all (${pend()} stars)</button>`:''}`:'<p class="small">Nothing to check.</p>'}</section>
 ${S.requests.some(q=>q.st==='wait')?`<section class="card psec"><h3>Reward ideas from her</h3><p class="small" style="margin:0 0 6px">Set the stars and tap Add to put it in her shop, or say No. A steady week earns about ${Math.round(sw())} stars: small about ${sugg()[0]}, medium about ${sugg()[1]}, big about ${sugg()[2]}.</p>${S.requests.filter(q=>q.st==='wait').map(q=>`<div class="rq"><b>${esc(q.n)}</b><input id="rq-${esc(q.id)}" type="number" min="1" max="999" inputmode="numeric" placeholder="Stars" aria-label="Stars for ${esc(q.n)}"><button class="buy" data-act="reqadd" data-id="${esc(q.id)}">Add</button><button class="ghost nb" data-act="reqno" data-id="${esc(q.id)}">No</button></div>`).join('')}</section>`:''}
 <section class="card psec"><h3>Rewards to give</h3>${owed.length?owed.map(o=>`<div class="rw"><div class="rt"><b>${esc(o.n)}</b><small>${o.c} stars · ${when(o.t)}</small></div><button class="buy" data-act="given" data-id="${esc(o.id)}">Given</button></div>`).join(''):'<p class="small">Nothing waiting.</p>'}</section>
@@ -347,13 +348,15 @@ ${guide()}
 <section class="card psec"><h3>Pocket money</h3><label class="sw"><input type="checkbox" data-ed="money"${S.money.on?' checked':''}> Let her swap stars for pocket money</label><label class="inl">Stars for £1 <input type="number" min="1" max="300" inputmode="numeric" data-ed="rate" value="${rate()}"></label><label class="inl lim">Limit <select data-ed="mlim">${Object.keys(LIML).map(k=>`<option value="${k}"${(S.money.lim||'week')===k?' selected':''}>${LIML[k]}</option>`).join('')}</select></label><p class="small">Off by default. When on, £1 shows in her shop and you pay it when you tap Given.</p></section>
 <section class="card psec"><h3>Big Reset</h3>${(()=>{const n=S.big.done.filter(Boolean).length;if(!bigOpen())return `<p class="small" style="margin:0">Not running. She can't see it until you start one.</p><button class="ghost" data-act="restart">Start a Big Reset</button>`;if(S.big.complete)return `<p class="small" style="margin:0">Finished today. It leaves her home screen tomorrow.</p><button class="ghost" data-act="bigclose">Hide it now</button>`;return `<p class="small" style="margin:0">Running: ${n} of 8 missions done.</p><div class="btns">${n?`<button class="ghost" data-act="restart">${V.cr?'Tap again to restart':'Restart from mission 1'}</button>`:''}<button class="ghost" data-act="bigclose">Stop and hide it</button></div>`})()}</section>
 <section class="card psec" id="g-settings"><h3>Settings</h3><label class="inl" style="margin:0 0 6px">Child&#39;s name <input type="text" maxlength="24" data-ed="name" value="${esc(S.name||'')}" style="width:auto;flex:1"></label><p class="small" style="margin:0 0 8px">Only saved on this device, never online.</p><label class="sw"><input type="checkbox" data-ed="sound"${S.sound?' checked':''}> Sounds</label><button class="ghost" data-act="newpin">Change PIN</button></section>
+<section class="card psec" id="g-backup"><h3>Back up and restore</h3><p class="small" style="margin:0 0 8px">A backup code holds everything: stars, rewards, lists, levels and your PIN. Save it in Notes. Make one before removing the home-screen icon or changing iPad.</p><button class="go sm" data-act="bkcopy">Copy backup code</button><textarea id="bk-out" class="bk" readonly aria-label="Backup code" placeholder="Tap Copy backup code"></textarea>
+<p class="gh">Restore</p><textarea id="bk-in" class="bk" aria-label="Paste a backup code" placeholder="Paste a backup code here"></textarea><button class="ghost" data-act="bkrestore">${V.cbk?'Tap again: this replaces everything on this device':'Restore from code'}</button>${V.cbk?'<button class="link" data-act="bkcancel" style="margin-left:12px">Cancel</button>':''}</section>
 <section class="card psec"><h3>Reset stars</h3><p class="small" style="margin:0">Sets her balance back to 0. Rewards waiting to be given and the activity list stay. Use it for a fresh start, not as a punishment.</p><button class="ghost" data-act="resetstars"${S.stars?'':' disabled'}>${V.crs?`Tap again to reset ${S.stars} ${S.stars===1?'star':'stars'} to 0`:'Reset stars to 0'}</button>${V.crs?'<button class="link" data-act="cancelreset" style="margin-left:12px">Cancel</button>':''}</section>
 <section class="card psec"><h3>Recent activity</h3>${S.log.length?`<ul class="log">${S.log.slice(0,15).map(l=>`<li><span>${esc(l.x)}</span><b class="${l.d<0?'neg':''}">${l.d>0?'+'+l.d:l.d<0?String(l.d).replace('-','−'):''}</b><small>${when(l.t)}</small></li>`).join('')}</ul><p class="small">Clearing the history doesn't change stars, rewards or missions.</p><button class="ghost" data-act="clearlog">${V.ch?`Tap again to clear ${S.log.length} ${S.log.length===1?'entry':'entries'}`:'Clear history'}</button>${V.ch?'<button class="link" data-act="cancelclear" style="margin-left:12px">Cancel</button>':''}`:'<p class="small">Nothing yet.</p>'}</section><p class="sync" id="sync"></p>`}
 };
 const rate=()=>Math.min(300,Math.max(1,Math.round(+S.money.rate||30)));
 
 function render(){app.innerHTML=(SCREENS[V.s]||SCREENS.home)();paintSync()}
-function go(s){V.s=s;V.t={end:0,total:0,rang:false};V.tip=false;V.cr=false;V.crs=false;V.ch=false;if(s!=='parent')V.unlocked=false;if(s==='brk')V.t={end:Date.now()+300000,total:300000,rang:false};render();window.scrollTo(0,0);if(s==='done')setTimeout(()=>{burst(170);chime([523,659,784,1047])},150)}
+function go(s){V.s=s;V.t={end:0,total:0,rang:false};V.tip=false;V.cr=false;V.crs=false;V.ch=false;V.cbk=false;if(s!=='parent')V.unlocked=false;if(s==='brk')V.t={end:Date.now()+300000,total:300000,rang:false};render();window.scrollTo(0,0);if(s==='done')setTimeout(()=>{burst(170);chime([523,659,784,1047])},150)}
 function nextMission(){const i=S.big.done.findIndex(x=>!x);if(i<0){S.big.complete=true;go('done')}else{V.m=i;V.fin={};go('mission')}}
 
 function tick(){const tt=document.getElementById('ttime');if(!tt||!V.t.end)return;const rem=Math.max(0,V.t.end-Date.now());tt.textContent=fmt(rem);const fg=document.getElementById('ringfg');if(fg)fg.style.strokeDashoffset=String(CIRC*(1-rem/V.t.total));
@@ -437,6 +440,9 @@ case 'stg':{if(!V.unlocked)return;const k=d.k,n=Math.min(3,Math.max(1,stg(k)+(+d
 case 'taskdone':{const x=openTasks().find(y=>y.id===d.id);if(!x||x.st==='wait')return;x.st='wait';S.pending.push({id:uid(),k:'task',tid:x.id,x:'Special task: '+x.n,n:x.c,t:Date.now()});save();render();celebrate('+'+x.c+' silver '+(x.c===1?'star':'stars')+'!','Mum will check it');break}
 case 'taskadd':{if(!V.unlocked)return;const n=(document.getElementById('nt-n').value||'').trim().replace(/\s+/g,' ').slice(0,60),c=Math.round(+document.getElementById('nt-c').value||0),due=document.getElementById('nt-d').value||'';if(!n){toast('Name the task first');return}if(c<1||c>30){toast('Set 1 to 30 stars');return}S.tasks.push({id:uid(),n,c,due:/^\d{4}-\d{2}-\d{2}$/.test(due)?due:'',st:'open'});logOnly('Special task set: '+n+' ('+c+' stars)');save();render();toast('Task added to her screen');break}
 case 'taskdel':{if(!V.unlocked)return;S.tasks=S.tasks.filter(x=>x.id!==d.id);S.pending=S.pending.filter(q=>!(q.k==='task'&&q.tid===d.id));save();render();break}
+case 'bkcopy':{if(!V.unlocked)return;const code='SQ1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));const el=document.getElementById('bk-out');if(el){el.value=code;el.focus();el.select()}try{navigator.clipboard.writeText(code).then(()=>toast('Backup code copied'),()=>toast('Select the code and copy it'))}catch(e){toast('Select the code and copy it')}logOnly('Backup code made');break}
+case 'bkrestore':{if(!V.unlocked)return;const el=document.getElementById('bk-in');const raw=(el&&el.value||'').trim();let o=null;try{if(!raw.startsWith('SQ1:'))throw 0;o=JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))))}catch(e){toast('That code does not look right');return}if(!o||typeof o!=='object'||!Array.isArray(o.rewards)){toast('That code does not look right');return}if(!V.cbk){V.cbk=true;V.bkraw=raw;render();const e2=document.getElementById('bk-in');if(e2)e2.value=raw;return}S=norm(o);V.cbk=false;logOnly('Restored from a backup code');save();render();toast('Everything restored');break}
+case 'bkcancel':V.cbk=false;render();break;
 case 'cancelreset':V.crs=false;render();break;
 case 'newpin':V.pin={mode:'set1',buf:'',first:'',err:'',then:'newpin'};paintModal();break;
 }});
