@@ -56,7 +56,8 @@ h3{font:800 22px/1.2 'Baloo 2',ui-rounded,sans-serif;margin:0 0 10px;color:var(-
 .hero{background:var(--plumbg);color:#fff;box-shadow:0 5px 0 var(--plumdk)}.hero small{color:rgba(255,255,255,.85)}.hero>svg{color:#fff}.hero .ti{background:#fff}
 .ti{width:64px;height:64px;border-radius:18px;background:var(--bg);display:grid;place-items:center;flex:none}.ti svg{width:46px;height:46px}
 .ti.sm{width:44px;height:44px;border-radius:12px}.ti.sm svg{width:32px;height:32px}
-.dots{display:flex;gap:6px;justify-content:center;margin:0 0 14px}.dots i{flex:1;max-width:44px;height:10px;border-radius:99px;background:var(--line)}.dots i.on{background:var(--minti)}.dots i.now{background:var(--gold)}
+.dots{display:flex;gap:6px;justify-content:center;margin:0 0 6px}.dots button{flex:1;max-width:44px;height:30px;border:0;background:none;padding:10px 0;display:flex}.dots i{flex:1;height:10px;border-radius:99px;background:var(--line)}.dots .on i{background:var(--minti)}.dots .now i{background:var(--gold);height:14px;margin-top:-2px}
+.mnav{display:flex;justify-content:space-between;gap:8px;margin:0 0 12px}.mnav .ghost{background:var(--card)}.mnav .ghost:disabled{opacity:.35;cursor:not-allowed}
 .mcard{text-align:center;padding:24px 18px 18px}
 .micon{width:132px;height:132px;margin:0 auto 8px;background:var(--bg);border-radius:50%;display:grid;place-items:center}.micon svg{width:88px;height:88px}
 .kicker{margin:0;font-weight:800;color:var(--soft);font-size:15px}
@@ -203,15 +204,16 @@ return `<header class="top"><h1>${S.name?esc(S.name)+'&#39;s ':''}Room Quest</h1
 <button class="tile" data-act="go" data-s="daily"><span class="ti">${ic('clock')}</span><span><b>5-Minute Reset</b><small>${dt?'Done today. Star earned!':'Four quick jobs before story time'}</small></span>${CHEV}</button>
 <button class="tile" data-act="go" data-s="shop"><span class="ti">${ic('gift')}</span><span><b>Reward Shop</b><small>Spend your stars</small></span>${CHEV}</button>
 ${owedBox()}<div class="foot"><button class="link" data-act="parent">${ic('lock')}Grown-ups</button><p class="sync" id="sync"></p></div>`},
-mission(){const m=MISSIONS[V.m],fin=!!m.checks,ok=!fin||m.checks.every((c,i)=>V.fin[i]);
-const dots=MISSIONS.map((x,i)=>`<i class="${S.big.done[i]?'on':''}${i===V.m?' now':''}"></i>`).join('');
-const body=fin?`<p class="lead">Stand at the door and check each one.</p><div class="ticks">${m.checks.map((c,i)=>tickBtn('fin',i,c,!!V.fin[i])).join('')}</div>`:`<ol class="steps">${m.steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join('')}</ol>`;
-return `${bar()}<div class="dots" role="img" aria-label="Mission ${V.m+1} of 8">${dots}</div>
-<article class="card mcard"><div class="micon">${ic(m.i)}</div><p class="kicker">Mission ${V.m+1} of 8</p><h2>${m.n}</h2>${body}${m.min?timerBlock(m.min):'<p class="calm">No clock for this one. Stairs are for walking.</p>'}
-<button class="go" data-act="did"${ok?'':' disabled'}>I did it!</button><button class="link" data-act="tip">I'm stuck</button>
-${V.tip?'<p class="tip">Pick up just one thing. Then one more. Mum can hold the bag or hand you things, but you put them away.</p>':''}</article>`},
-brk(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><p class="kicker">4 of 8 missions done</p><h2>Halfway there!</h2><p class="lead">Snack break! Go and stand at the door. Look how much you've already done.</p>${timerBlock(5)}<button class="go" data-act="resume">On to Mission 5</button></article>`},
-done(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><h2>Room Reset complete!</h2><p class="lead">You did all 8 missions yourself. That's 8 stars!</p><div class="photo">${ic('camera')}<p><b>One last thing:</b> ask Mum to take your reset photo. You in your tidy room, doing a thumbs up!</p></div><button class="go" data-act="go" data-s="shop">Spend my stars</button><button class="link" data-act="go" data-s="home">Back home</button></article>`},
+mission(){const m=MISSIONS[V.m],fin=!!m.checks,done=S.big.done[V.m],ready=!fin||S.big.done.slice(0,7).every(Boolean),ok=ready&&(!fin||m.checks.every((c,i)=>V.fin[i]));
+const dots=MISSIONS.map((x,i)=>`<button data-act="jump" data-i="${i}" class="${S.big.done[i]?'on':''}${i===V.m?' now':''}" aria-label="Mission ${i+1}: ${x.n}${S.big.done[i]?', done':''}"${i===V.m?' aria-current="step"':''}><i></i></button>`).join('');
+const nav=`<div class="mnav"><button class="ghost" data-act="jump" data-i="${V.m-1}"${V.m===0?' disabled':''}>Back</button><button class="ghost" data-act="jump" data-i="${V.m+1}"${V.m===7?' disabled':''}>Next</button></div>`;
+const act=done?`<p class="calm">Done! You got a star for this one.</p><button class="go" data-act="resume">${S.big.done.every(Boolean)?'See my finished room':'Next mission to do'}</button>`:`${m.min?timerBlock(m.min):'<p class="calm">No clock for this one. Stairs are for walking.</p>'}<button class="go" data-act="did"${ok?'':' disabled'}>I did it!</button><button class="link" data-act="tip">I'm stuck</button>`;
+const body=fin&&!ready&&!done?`<p class="lead">This is the last mission. Finish the other seven first, then come back here.</p>`:fin?`<p class="lead">Stand at the door and check each one.</p><div class="ticks">${m.checks.map((c,i)=>tickBtn('fin',i,c,!!V.fin[i])).join('')}</div>`:`<ol class="steps">${m.steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join('')}</ol>`;
+return `${bar()}<nav class="dots" aria-label="Missions">${dots}</nav>${nav}
+<article class="card mcard"><div class="micon">${ic(m.i)}</div><p class="kicker">Mission ${V.m+1} of 8${done?' · done':''}</p><h2>${m.n}</h2>${body}${act}
+${V.tip&&!done?'<p class="tip">Pick up just one thing. Then one more. Mum can hold the bag or hand you things, but you put them away.</p>':''}</article>`},
+brk(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><p class="kicker">4 of 8 missions done</p><h2>Halfway there!</h2><p class="lead">Snack break! Go and stand at the door. Look how much you've already done.</p>${timerBlock(5)}<button class="go" data-act="resume">Next mission</button></article>`},
+done(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><h2>Room Reset complete!</h2><p class="lead">You did all 8 missions yourself. That's 8 stars!</p><div class="photo">${ic('camera')}<p><b>One last thing:</b> ask Mum to take your reset photo. You in your tidy room, doing a thumbs up!</p></div><button class="go" data-act="go" data-s="shop">Spend my stars</button><button class="link" data-act="jump" data-i="0">Look back at my missions</button><br><button class="link" data-act="go" data-s="home">Back home</button></article>`},
 daily(){const t=today();if(S.daily.td!==t){S.daily.td=t;S.daily.ticks={}}const did=S.daily.last===t,all=DAILY.every(x=>S.daily.ticks[x.k]);
 return `${bar()}<article class="card mcard"><div class="micon">${ic('clock')}</div><h2>5-Minute Reset</h2><p class="lead">${did?'Done today. Brilliant! You can do it again, but the star is once a day.':'Four quick jobs. Can you beat the clock?'}</p>${timerBlock(5)}
 <div class="ticks" style="margin-top:14px">${DAILY.map(x=>tickBtn('day',x.k,x.n,!!S.daily.ticks[x.k],x.i)).join('')}</div>
@@ -235,7 +237,7 @@ const rate=()=>Math.min(100,Math.max(1,Math.round(+S.money.rate||10)));
 
 function render(){app.innerHTML=(SCREENS[V.s]||SCREENS.home)();paintSync()}
 function go(s){V.s=s;V.t={end:0,total:0,rang:false};V.tip=false;V.cr=false;if(s!=='parent')V.unlocked=false;if(s==='brk')V.t={end:Date.now()+300000,total:300000,rang:false};render();window.scrollTo(0,0);if(s==='done')setTimeout(()=>{burst(170);chime([523,659,784,1047])},150)}
-function nextMission(){const i=S.big.done.findIndex(x=>!x);if(i<0){S.big.complete=true;go('done')}else{V.m=i;go('mission')}}
+function nextMission(){const i=S.big.done.findIndex(x=>!x);if(i<0){S.big.complete=true;go('done')}else{V.m=i;V.fin={};go('mission')}}
 
 function tick(){const tt=document.getElementById('ttime');if(!tt||!V.t.end)return;const rem=Math.max(0,V.t.end-Date.now());tt.textContent=fmt(rem);const fg=document.getElementById('ringfg');if(fg)fg.style.strokeDashoffset=String(CIRC*(1-rem/V.t.total));
 if(rem===0&&!V.t.rang){V.t.rang=true;const l=document.getElementById('tlabel');if(l)l.textContent=V.s==='brk'?'Break over!':'Keep going, nearly there!';chime([784,659])}}
@@ -270,8 +272,9 @@ case 'tip':V.tip=!V.tip;render();break;
 case 'timer':if(V.t.end)V.t={end:0,total:0,rang:false};else{const ms=(+d.min||1)*60000;V.t={end:Date.now()+ms,total:ms,rang:false};chime([523])}render();break;
 case 'tick':if(d.g==='fin')V.fin[d.k]=!V.fin[d.k];else{S.daily.td=today();S.daily.ticks[d.k]=!S.daily.ticks[d.k];save()}chime([659]);render();break;
 case 'did':{if(V.busy)return;V.busy=true;const m=MISSIONS[V.m];if(!S.big.done[V.m]){S.big.done[V.m]=true;addStars(1,'Big Reset: '+m.n)}const all=S.big.done.every(Boolean);if(all)S.big.complete=true;save();celebrate('+1 star!',m.p);app.querySelector('.go').disabled=true;
-setTimeout(()=>{V.busy=false;V.fin={};if(all)go('done');else if(V.m===3&&!V.brk){V.brk=true;go('brk')}else nextMission()},1500);break}
+setTimeout(()=>{V.busy=false;V.fin={};if(all)go('done');else if(S.big.done.filter(Boolean).length===4&&!V.brk){V.brk=true;go('brk')}else nextMission()},1500);break}
 case 'resume':nextMission();break;
+case 'jump':{const i=+d.i;if(i<0||i>7||V.busy)return;V.m=i;V.fin={};go('mission');break}
 case 'daydone':{const t=today();if(S.daily.last===t||!DAILY.every(x=>S.daily.ticks[x.k]))return;S.daily.last=t;S.daily.count=(+S.daily.count||0)+1;S.daily.dates=[t,...S.daily.dates.filter(x=>x!==t)].slice(0,60);addStars(1,'5-Minute Reset');save();render();celebrate('+1 star!','Room reset done!');break}
 case 'buy':V.pend=d.id;openPin('buy');break;
 case 'parent':if(V.unlocked)go('parent');else openPin('parent');break;
@@ -287,7 +290,7 @@ case 'newpin':V.pin={mode:'set1',buf:'',first:'',err:'',then:'newpin'};paintModa
 document.addEventListener('change',e=>{const el=e.target.closest('[data-ed]');if(!el||!V.unlocked)return;const k=el.dataset.ed;
 if(k==='n'||k==='c'){const r=S.rewards.find(x=>x.id===el.dataset.id);if(!r)return;if(k==='n'){const v=el.value.trim().slice(0,60);if(v)r.n=v;else el.value=r.n}else{const v=Math.min(999,Math.max(1,Math.round(+el.value||r.c)));r.c=v;el.value=v}}
 else if(k==='money')S.money.on=el.checked;else if(k==='rate'){S.money.rate=Math.min(100,Math.max(1,Math.round(+el.value||10)));el.value=S.money.rate}else if(k==='sound')S.sound=el.checked;else if(k==='name')S.name=el.value.trim().slice(0,24);save()});
-document.addEventListener('keydown',e=>{if(!V.pin)return;if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del');else if(e.key==='Escape'){V.pin=null;V.pend=null;paintModal()}});
+document.addEventListener('keydown',e=>{if(!V.pin&&V.s==='mission'&&!V.busy&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){const j=e.key==='ArrowLeft'?V.m-1:e.key==='ArrowRight'?V.m+1:-1;if(j>=0&&j<=7){V.m=j;V.fin={};go('mission')}return}if(!V.pin)return;if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del');else if(e.key==='Escape'){V.pin=null;V.pend=null;paintModal()}});
 
 render();
 }
