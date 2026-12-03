@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm, playful, encouraging: a game a capable 8-year-old runs herself, Mum supervising
+IDEA: a quest of missions that fills a star jar, one mission card at a time
+PICTURE: the current mission card, big drawn icon, countdown ring, one huge "I did it!" button
+COLOUR and TYPE: lilac ground from her curtains, plum ink, gold stars, mint for done; Baloo 2 + Nunito
+LAYOUT: one centred column up to 560px, thumb-sized targets, star count always top right
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#efe7ff,#1b1030);--card:light-dark(#ffffff,#2a1c45);--ink:light-dark(#2b1740,#f6efff);
+--soft:light-dark(#6b5a85,#c4b5dd);--line:light-dark(#dccdf5,#3d2c5e);--plum:light-dark(#5b2a86,#c9a6ff);
+--plumbg:light-dark(#5b2a86,#7c4bc0);--plumdk:light-dark(#3b1660,#4b2a80);--gold:#ffc23d;--golddeep:light-dark(#a86e00,#ffcf5c);
+--mint:light-dark(#c8f2df,#1f4a3a);--minti:light-dark(#11704a,#8fe6bf);--rose:light-dark(#ffd9e6,#4a2335);--white:light-dark(#ffffff,#f3eaff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 48px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
+h1{font:800 clamp(28px,7.5vw,40px)/1.05 'Baloo 2',ui-rounded,sans-serif;margin:0;color:var(--plum);text-wrap:balance}
+h2{font:800 clamp(32px,8vw,44px)/1.05 'Baloo 2',ui-rounded,sans-serif;margin:2px 0 12px;color:var(--plum);text-wrap:balance}
+h3{font:800 22px/1.2 'Baloo 2',ui-rounded,sans-serif;margin:0 0 10px;color:var(--plum)}
+.ph{margin:0 0 4px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 14px 4px 6px;font:800 22px 'Baloo 2',sans-serif;white-space:nowrap;flex:none}
+.pill svg{width:30px;height:30px}
+.back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;font-weight:800;color:var(--plum);min-height:44px;padding:0 6px 0 0}
+.back svg{width:24px;height:24px}
+.card{background:var(--card);border-radius:24px;padding:20px;box-shadow:0 4px 0 var(--line);margin-bottom:14px}
+.jar{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center}
+.jar .jstar svg{width:96px;height:96px;display:block}
+.big{margin:0;font-weight:800;font-size:20px}.big b{font:800 52px/1 'Baloo 2',sans-serif;color:var(--golddeep)}
+.nx{margin:4px 0 8px;font-weight:700;color:var(--soft)}.nx b{color:var(--ink)}.nx2{margin:8px 0 0;font-weight:800;color:var(--minti)}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.tile{display:grid;grid-template-columns:64px minmax(0,1fr) 24px;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:0;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 4px 0 var(--line);min-height:92px}
+.tile:active,.go:active,.buy:active{transform:translateY(3px)}
+.tile b{display:block;font:800 23px/1.1 'Baloo 2',sans-serif}.tile small{display:block;font-size:15px;color:var(--soft);font-weight:700}
+.tile>svg{width:24px;height:24px;color:var(--soft)}
+.hero{background:var(--plumbg);color:#fff;box-shadow:0 5px 0 var(--plumdk)}.hero small{color:rgba(255,255,255,.85)}.hero>svg{color:#fff}.hero .ti{background:#fff}
+.ti{width:64px;height:64px;border-radius:18px;background:var(--bg);display:grid;place-items:center;flex:none}.ti svg{width:46px;height:46px}
+.ti.sm{width:44px;height:44px;border-radius:12px}.ti.sm svg{width:32px;height:32px}
+.dots{display:flex;gap:6px;justify-content:center;margin:0 0 14px}.dots i{flex:1;max-width:44px;height:10px;border-radius:99px;background:var(--line)}.dots i.on{background:var(--minti)}.dots i.now{background:var(--gold)}
+.mcard{text-align:center;padding:24px 18px 18px}
+.micon{width:132px;height:132px;margin:0 auto 8px;background:var(--bg);border-radius:50%;display:grid;place-items:center}.micon svg{width:88px;height:88px}
+.kicker{margin:0;font-weight:800;color:var(--soft);font-size:15px}
+.lead{font-weight:700;font-size:18px;margin:0 auto 14px;max-width:420px}.lead.l{text-align:left;margin:0 0 14px}
+.steps{list-style:none;padding:0;margin:0 auto 14px;text-align:left;max-width:400px}
+.steps li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg);margin-bottom:8px;font-weight:800;font-size:18px;line-height:1.3}
+.steps .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--plumbg);color:#fff;display:grid;place-items:center;font-size:16px}
+.timer{position:relative;width:148px;height:148px;margin:6px auto}
+.timer svg{width:100%;height:100%;transform:rotate(-90deg)}
+.track{stroke:var(--line)}.fg{stroke:var(--gold);transition:stroke-dashoffset .25s linear}
+.tt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tt b{font:800 36px/1 'Baloo 2',sans-serif}.tt span{font-size:13px;font-weight:700;color:var(--soft);max-width:104px;line-height:1.2;margin-top:4px}
+.go{display:block;width:100%;min-height:70px;border:0;border-radius:20px;background:var(--gold);color:#2b1740;font:800 28px 'Baloo 2',sans-serif;box-shadow:0 5px 0 #c98f00;margin-top:16px}
+.go:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.ghost{min-height:48px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:800;font-size:16px;padding:0 18px}
+.link{background:none;border:0;color:var(--plum);font-weight:800;font-size:16px;text-decoration:underline;text-underline-offset:3px;min-height:44px;margin-top:8px}
+.link svg{width:18px;height:18px;vertical-align:-3px;margin-right:4px}
+.tip{background:var(--rose);border-radius:14px;padding:12px 14px;font-weight:700;text-align:left;margin:8px 0 0}
+.ticks{display:grid;gap:8px;margin:0 auto 6px;max-width:420px}
+.tick{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;min-height:64px;font-weight:800;font-size:18px;line-height:1.25}
+.tick .tl{flex:1}.tick .box{flex:none;width:36px;height:36px;border-radius:10px;border:3px solid var(--plum);display:grid;place-items:center;color:#fff}.tick .box svg{width:24px;height:24px}
+.tick.on{background:var(--mint);border-color:var(--mint)}.tick.on .box{background:var(--minti);border-color:var(--minti)}.tick.on .tl{color:var(--minti)}
+.photo{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border-radius:16px;padding:12px 14px;margin:6px 0 0}.photo svg{width:52px;height:52px;flex:none}.photo p{margin:0;font-weight:700}
+.rw{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:2px solid var(--bg)}.rw:first-of-type{border-top:0}
+.rt{flex:1}.rt b{display:block;font-weight:800;line-height:1.25}.rt small{color:var(--soft);font-weight:700;white-space:nowrap}
+.buy{flex:none;min-height:48px;min-width:88px;border:0;border-radius:14px;background:var(--gold);color:#2b1740;font:800 18px 'Baloo 2',sans-serif;box-shadow:0 3px 0 #c98f00;padding:0 14px}
+.need{flex:none;font-weight:800;color:var(--soft);font-size:15px;white-space:nowrap}
+.owed ul{list-style:none;padding:0;margin:0}.owed li{display:flex;align-items:center;gap:10px;font-weight:800;padding:4px 0}.owed li svg{width:30px;height:30px;flex:none}
+.small{font-size:14px;color:var(--soft);font-weight:700;margin:8px 0 0}.center{text-align:center}
+.foot{text-align:center}.sync{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.erow{display:grid;grid-template-columns:minmax(0,1fr) 76px 44px;gap:8px;margin-bottom:8px}
+input[type=text],input[type=number],.erow input{font:700 16px Nunito,sans-serif;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:var(--ink);width:100%}
+.x{border:0;border-radius:12px;background:var(--rose);font-size:22px;font-weight:800}
+.sw{display:flex;align-items:center;gap:10px;font-weight:800;min-height:44px}.sw input{width:24px;height:24px;accent-color:#5b2a86}
+.inl{display:flex;align-items:center;gap:10px;font-weight:800;margin-top:6px}.inl input{width:90px}
+.psec .ghost{margin-top:8px}
+.log{list-style:none;padding:0;margin:0}.log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-top:2px solid var(--bg)}.log li:first-child{border-top:0}
+.log b{font-weight:800;color:var(--minti);text-align:right}.log b.neg{color:var(--soft)}.log small{color:var(--soft);font-size:13px}
+.modal{position:fixed;inset:0;background:rgba(20,8,35,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.pad{background:var(--card);border-radius:28px;padding:22px;width:min(340px,100%);text-align:center}
+.pad h3{margin:0}.pad .err{color:#d1335b;font-weight:800;min-height:24px;margin:6px 0 0}
+.pdots{display:flex;gap:14px;justify-content:center;margin:12px 0 16px}.pdots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--plum)}.pdots i.f{background:var(--plum)}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.keys button{min-height:60px;border-radius:18px;border:0;background:var(--bg);font:800 26px 'Baloo 2',sans-serif}.keys .sm{font:800 16px Nunito,sans-serif}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;background:var(--gold);color:#2b1740;font:800 32px/1.1 'Baloo 2',sans-serif;padding:18px 28px;border-radius:24px;pointer-events:none;z-index:30;transition:transform .25s,opacity .25s;box-shadow:0 8px 0 #c98f00;text-align:center;max-width:88vw}
+.toast small{display:block;font:800 18px Nunito,sans-serif;margin-top:4px}.toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:25}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.fP{fill:var(--plum)}.fG{fill:var(--gold)}.fGD{fill:var(--golddeep)}.fM{fill:var(--mint)}.fR{fill:var(--rose)}.fW{fill:var(--white)}
+.sP{stroke:var(--plum)}.sGD{stroke:var(--golddeep)}.sW{stroke:var(--white)}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><h1>Room Quest</h1></main>
+<div id="modal"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+{
+const KEY='room-quest-v1';
+const I={
+star:'<path class="fG sGD" stroke-width="2.5" stroke-linejoin="round" d="M32 4l8.2 17.6 19.3 2.2-14.3 13.1 3.9 19-17.1-9.6-17.1 9.6 3.9-19L4.5 23.8l19.3-2.2z"/>',
+bed:'<rect class="fP" x="5" y="18" width="7" height="36" rx="3"/><rect class="fP" x="9" y="34" width="50" height="13" rx="4"/><rect class="fW sP" stroke-width="2.5" x="15" y="25" width="15" height="10" rx="5"/><path class="fR sP" stroke-width="2.5" d="M31 26h22a5 5 0 0 1 5 5v5H31z"/><rect class="fP" x="53" y="45" width="5" height="9" rx="2"/>',
+bin:'<path class="fP" d="M16 24h32l-3 30a4 4 0 0 1-4 4H23a4 4 0 0 1-4-4z"/><rect class="fP" x="11" y="16" width="42" height="7" rx="3.5"/><rect class="sP" fill="none" stroke-width="3" x="26" y="9" width="12" height="8" rx="3"/><path class="sW" stroke-width="3" stroke-linecap="round" d="M27 32v18M37 32v18"/>',
+shirt:'<path class="fR sP" stroke-width="3" stroke-linejoin="round" d="M22 10L8 18l6 12 6-3v27h24V27l6 3 6-12-14-8c-2 5-6 7-10 7s-8-2-10-7z"/>',
+cup:'<path class="fM sP" stroke-width="3" stroke-linejoin="round" d="M12 20h30l-3 32a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4z"/><path class="sP" fill="none" stroke-width="3.5" d="M42 27h4a7 7 0 0 1 0 14h-6"/><path class="sP" fill="none" stroke-width="2.5" stroke-linecap="round" d="M21 13c0-4 4-4 4-8M31 13c0-4 4-4 4-8"/>',
+bear:'<circle class="fG sP" stroke-width="3" cx="17" cy="18" r="8"/><circle class="fG sP" stroke-width="3" cx="47" cy="18" r="8"/><circle class="fG sP" stroke-width="3" cx="32" cy="35" r="20"/><ellipse class="fW" cx="32" cy="43" rx="9" ry="7"/><circle class="fP" cx="25" cy="31" r="2.6"/><circle class="fP" cx="39" cy="31" r="2.6"/><circle class="fP" cx="32" cy="40" r="3"/>',
+bag:'<path class="sP" fill="none" stroke-width="4" d="M24 17v-4a8 8 0 0 1 16 0v4"/><rect class="fP" x="13" y="16" width="38" height="42" rx="10"/><rect class="fM" x="20" y="34" width="24" height="16" rx="4"/><path class="sP" stroke-width="2.5" d="M20 40h24"/>',
+pencil:'<g transform="rotate(40 32 32)"><rect class="fG sP" stroke-width="3" x="25" y="6" width="14" height="38" rx="2"/><rect class="fR sP" stroke-width="3" x="25" y="6" width="14" height="8" rx="2"/><path class="fW sP" stroke-width="3" stroke-linejoin="round" d="M25 44h14l-7 14z"/><path class="fP" d="M30 53l2 5 2-5z"/></g>',
+look:'<circle class="fM sP" stroke-width="4" cx="27" cy="27" r="16"/><path class="sP" stroke-width="7" stroke-linecap="round" d="M39 39l16 16"/><path class="sW" fill="none" stroke-width="3" stroke-linecap="round" d="M19 23a9 9 0 0 1 8-6"/>',
+clock:'<path class="sP" stroke-width="4" stroke-linecap="round" d="M25 6h14"/><circle class="fM sP" stroke-width="4" cx="32" cy="35" r="21"/><path class="sP" fill="none" stroke-width="4" stroke-linecap="round" d="M32 22v13l9 6"/>',
+gift:'<rect class="fR sP" stroke-width="3" x="10" y="27" width="44" height="29" rx="4"/><rect class="fR sP" stroke-width="3" x="7" y="19" width="50" height="10" rx="3"/><path class="sP" stroke-width="5" d="M32 19v37"/><path class="sP" fill="none" stroke-width="3" d="M32 19c-4-10-16-10-14-3s14 3 14 3c4-10 16-10 14-3s-14 3-14 3"/>',
+coin:'<circle class="fG sGD" stroke-width="3" cx="32" cy="32" r="24"/><text class="fGD" x="32" y="43" text-anchor="middle" font-size="30" font-weight="800" font-family="Nunito,sans-serif">£</text>',
+camera:'<path class="fP" d="M22 18l4-7h12l4 7z"/><rect class="fP" x="6" y="18" width="52" height="36" rx="8"/><circle class="fW" cx="32" cy="36" r="11"/><circle class="fM" cx="32" cy="36" r="6"/>',
+lock:'<path class="sP" fill="none" stroke-width="5" d="M22 30v-8a10 10 0 0 1 20 0v8"/><rect class="fP" x="14" y="28" width="36" height="28" rx="6"/>'
+};
+const ic=n=>`<svg viewBox="0 0 64 64" aria-hidden="true">${I[n]||''}</svg>`;
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CIRC=2*Math.PI*52;
+
+const MISSIONS=[
+{n:'Bed Rescue',i:'bed',min:3,steps:['Put the duvet back on the bed','Pillow at the top','Two favourite soft toys on the pillow'],p:'The bed looks amazing!'},
+{n:'Rubbish Hunt',i:'bin',min:3,steps:['Find every wrapper, scrap and broken bit','Put it all in the rubbish bag','Check under the bed and the desk too'],p:'All the rubbish is gone!'},
+{n:'Laundry Sweep',i:'shirt',min:5,steps:['Find every piece of clothing','Dirty clothes go in the basket','Clean clothes get folded or hung up'],p:'Clothes all sorted!'},
+{n:'Kitchen Run',i:'cup',min:2,steps:['Find cups, mugs, glasses and bottles','Grab your lunchbox too','Carry them all to the kitchen'],p:'Kitchen run done!'},
+{n:'Toy Roundup',i:'bear',min:3,steps:['Find every soft toy','Take them all to the toy house','Tuck them in neatly'],p:'All the toys are home!'},
+{n:'Bags and Hooks',i:'bag',min:2,steps:['School bag on its hook','Dressing gown on its hook','Shoes in pairs by the wall'],p:'Everything is hung up!'},
+{n:'Craft Patrol',i:'pencil',min:6,steps:['Pens and pencils in the pot','Bracelet kit and stickers in the craft box','Drawings and papers in the tray'],p:'Your desk looks smart!'},
+{n:'Final Look',i:'look',min:1,checks:['Bed made','Floor clear','Nothing under the bed','Desk tidy'],p:'You did the whole room!'}
+];
+const DAILY=[{k:'c',n:'Clothes in the basket',i:'shirt'},{k:'t',n:'Toys home',i:'bear'},{k:'u',n:'Cups to the kitchen',i:'cup'},{k:'d',n:'Desk: pot, box and tray',i:'pencil'}];
+const REW=[{id:'r1',n:"Choose Friday's dinner",c:5},{id:'r2',n:'15 minutes extra story time',c:5},{id:'r3',n:'Pick the film',c:5},{id:'r4',n:'Bake something together',c:12},{id:'r5',n:'Craft afternoon with Mum',c:12},{id:'r6',n:'A new sticker sheet',c:12},{id:'r7',n:'A day out I plan',c:30},{id:'r8',n:'Later bedtime on a Saturday',c:30},{id:'r9',n:'Choose a new toy basket',c:30}];
+
+const pad2=n=>String(n).padStart(2,'0');
+const dstr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>dstr(new Date());
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+pad2(s%60)};
+const when=t=>{const d=new Date(t);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+
+function fresh(){return {v:1,updated:0,stars:0,earned:0,big:{done:[false,false,false,false,false,false,false,false],complete:false},daily:{last:'',td:'',ticks:{},count:0,dates:[]},log:[],rewards:REW.map(r=>({...r})),owed:[],pin:'',money:{on:false,rate:10},sound:true,name:''}}
+function norm(o){const f=fresh();if(!o||typeof o!=='object')return f;const s={...f,...o};s.big={...f.big,...(o.big||{})};if(!Array.isArray(s.big.done)||s.big.done.length!==8)s.big.done=f.big.done;s.daily={...f.daily,...(o.daily||{})};if(!s.daily.ticks||typeof s.daily.ticks!=='object')s.daily.ticks={};if(!Array.isArray(s.daily.dates))s.daily.dates=[];s.money={...f.money,...(o.money||{})};for(const k of ['log','rewards','owed'])if(!Array.isArray(s[k]))s[k]=f[k];s.stars=Math.max(0,Math.round(+s.stars||0));s.updated=+s.updated||0;return s}
+function load(){try{const t=localStorage.getItem(KEY);if(t)return norm(JSON.parse(t))}catch(e){}return fresh()}
+let S=load();
+
+let ref=null,writing=false,again=false,sync='local';
+function cache(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.updated=Date.now();cache();push()}
+async function push(){if(!ref)return;if(writing){again=true;return}writing=true;try{await ref.set(JSON.parse(JSON.stringify(S)));sync='cloud'}catch(e){sync='local'}writing=false;if(again){again=false;push()}paintSync()}
+function paintSync(){const el=document.getElementById('sync');if(el)el.textContent=sync==='cloud'?'Progress saved to your Claude account.':'Progress saved on this device.'}
+(async()=>{try{if(!window.claude||typeof claude.use!=='function')return;const db=await claude.use('db');if(!db)return;ref=db.doc('quest/state');
+ref.onSnapshot(snap=>{if(snap.metadata&&snap.metadata.hasPendingWrites)return;if(snap.exists){const r=snap.data()||{};sync='cloud';if((+r.updated||0)>S.updated){S=norm(JSON.parse(JSON.stringify(r)));cache();if(!V.pin)render()}else if((+r.updated||0)<S.updated){push()}}else{sync='cloud';if(S.updated>0)push()}paintSync()},()=>{sync='local';paintSync()})}catch(e){}})();
+
+function addStars(n,x){S.stars=Math.max(0,S.stars+n);if(n>0)S.earned+=n;S.log.unshift({t:Date.now(),x,d:n});if(S.log.length>40)S.log.length=40}
+function logOnly(x){S.log.unshift({t:Date.now(),x,d:0});if(S.log.length>40)S.log.length=40}
+
+const app=document.getElementById('app'),modal=document.getElementById('modal');
+let V={s:'home',m:0,t:{end:0,total:0,rang:false},fin:{},tip:false,unlocked:false,pin:null,pend:null,cr:false,busy:false,brk:false};
+
+const pill=()=>`<span class="pill" aria-label="${S.stars} stars">${ic('star')}<span>${S.stars}</span></span>`;
+const bar=label=>`<header class="top"><button class="back" data-act="go" data-s="home">${BACK}<span>${label||'Home'}</span></button>${pill()}</header>`;
+function nextReward(){const up=S.rewards.filter(r=>r.c>S.stars).sort((a,b)=>a.c-b.c)[0];const can=S.rewards.filter(r=>r.c<=S.stars).length;
+if(!up)return S.rewards.length?'<p class="nx2">You can get any reward in the shop!</p>':'';
+const pct=Math.min(100,Math.round(S.stars/up.c*100));
+return `<p class="nx">${up.c-S.stars} more for <b>${esc(up.n)}</b></p><div class="bar"><i style="width:${pct}%"></i></div>${can?`<p class="nx2">You can already get ${can} reward${can>1?'s':''}!</p>`:''}`}
+function owedBox(){const l=S.owed.filter(o=>!o.g);if(!l.length)return '';return `<section class="card owed"><h3>Rewards on the way</h3><ul>${l.map(o=>`<li>${ic('gift')}<span>${esc(o.n)}</span></li>`).join('')}</ul><p class="small">Mum will give you these.</p></section>`}
+function timerBlock(min){const on=V.t.end>0;const rem=on?Math.max(0,V.t.end-Date.now()):min*60000;const off=on?CIRC*(1-rem/V.t.total):0;
+return `<div class="timer"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="12"/><circle id="ringfg" class="fg" cx="60" cy="60" r="52" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="${CIRC}" style="stroke-dashoffset:${off}"/></svg><div class="tt"><b id="ttime">${fmt(rem)}</b><span id="tlabel">${on?(rem>0?'Go, go, go!':'Time!'):'Beat the clock?'}</span></div></div><button class="ghost" data-act="timer" data-min="${min}">${on?'Stop the clock':'Start the clock'}</button>`}
+function tickBtn(g,k,label,on,icon){return `<button class="tick${on?' on':''}" data-act="tick" data-g="${g}" data-k="${k}" aria-pressed="${on}">${icon?`<span class="ti sm">${ic(icon)}</span>`:''}<span class="tl">${esc(label)}</span><span class="box">${on?CHECK:''}</span></button>`}
+function rewardRow(r,money){const can=S.stars>=r.c;return `<div class="rw"><span class="ti sm">${ic(money?'coin':'gift')}</span><div class="rt"><b>${esc(r.n)}</b><small>${r.c} stars</small></div>${can?`<button class="buy" data-act="buy" data-id="${esc(r.id)}">Get it</button>`:`<span class="need">${r.c-S.stars} more</span>`}</div>`}
+function weekCount(){const d=new Date();const mon=dstr(new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)));return S.daily.dates.filter(x=>x>=mon).length}
+
+const SCREENS={
+home(){const done=S.big.done.filter(Boolean).length,dt=S.daily.last===today();
+return `<header class="top"><h1>${S.name?esc(S.name)+'&#39;s ':''}Room Quest</h1>${pill()}</header>
+<section class="card jar"><div class="jstar">${ic('star')}</div><div><p class="big"><b>${S.stars}</b> ${S.stars===1?'star':'stars'}</p>${nextReward()}</div></section>
+<button class="tile hero" data-act="big"><span class="ti">${ic('bed')}</span><span><b>Tonight's Big Reset</b><small>${S.big.complete?'All 8 missions done!':done+' of 8 missions done'}</small></span>${CHEV}</button>
+<button class="tile" data-act="go" data-s="daily"><span class="ti">${ic('clock')}</span><span><b>5-Minute Reset</b><small>${dt?'Done today. Star earned!':'Four quick jobs before story time'}</small></span>${CHEV}</button>
+<button class="tile" data-act="go" data-s="shop"><span class="ti">${ic('gift')}</span><span><b>Reward Shop</b><small>Spend your stars</small></span>${CHEV}</button>
+${owedBox()}<div class="foot"><button class="link" data-act="parent">${ic('lock')}Grown-ups</button><p class="sync" id="sync"></p></div>`},
+mission(){const m=MISSIONS[V.m],fin=!!m.checks,ok=!fin||m.checks.every((c,i)=>V.fin[i]);
+const dots=MISSIONS.map((x,i)=>`<i class="${S.big.done[i]?'on':''}${i===V.m?' now':''}"></i>`).join('');
+const body=fin?`<p class="lead">Stand at the door and check each one.</p><div class="ticks">${m.checks.map((c,i)=>tickBtn('fin',i,c,!!V.fin[i])).join('')}</div>`:`<ol class="steps">${m.steps.map((s,i)=>`<li><span class="n">${i+1}</span><span>${s}</span></li>`).join('')}</ol>`;
+return `${bar()}<div class="dots" role="img" aria-label="Mission ${V.m+1} of 8">${dots}</div>
+<article class="card mcard"><div class="micon">${ic(m.i)}</div><p class="kicker">Mission ${V.m+1} of 8</p><h2>${m.n}</h2>${body}${timerBlock(m.min)}
+<button class="go" data-act="did"${ok?'':' disabled'}>I did it!</button><button class="link" data-act="tip">I'm stuck</button>
+${V.tip?'<p class="tip">Pick up just one thing. Then one more. Mum can hold the bag or hand you things, but you put them away.</p>':''}</article>`},
+brk(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><p class="kicker">4 of 8 missions done</p><h2>Halfway there!</h2><p class="lead">Snack break! Go and stand at the door. Look how much you've already done.</p>${timerBlock(5)}<button class="go" data-act="resume">On to Mission 5</button></article>`},
+done(){return `${bar()}<article class="card mcard"><div class="micon">${ic('star')}</div><h2>Room Reset complete!</h2><p class="lead">You did all 8 missions yourself. That's 8 stars!</p><div class="photo">${ic('camera')}<p><b>One last thing:</b> ask Mum to take your reset photo. You in your tidy room, doing a thumbs up!</p></div><button class="go" data-act="go" data-s="shop">Spend my stars</button><button class="link" data-act="go" data-s="home">Back home</button></article>`},
+daily(){const t=today();if(S.daily.td!==t){S.daily.td=t;S.daily.ticks={}}const did=S.daily.last===t,all=DAILY.every(x=>S.daily.ticks[x.k]);
+return `${bar()}<article class="card mcard"><div class="micon">${ic('clock')}</div><h2>5-Minute Reset</h2><p class="lead">${did?'Done today. Brilliant! You can do it again, but the star is once a day.':'Four quick jobs. Can you beat the clock?'}</p>${timerBlock(5)}
+<div class="ticks" style="margin-top:14px">${DAILY.map(x=>tickBtn('day',x.k,x.n,!!S.daily.ticks[x.k],x.i)).join('')}</div>
+<button class="go" data-act="daydone"${all&&!did?'':' disabled'}>${did?'Star earned today':'I finished!'}</button><p class="small center">${S.daily.count} resets done so far · ${weekCount()} this week</p></article>`},
+shop(){const rs=[...S.rewards].sort((a,b)=>a.c-b.c);const tiers=[['Small treats',r=>r.c<10],['Bigger treats',r=>r.c>=10&&r.c<25],['Big rewards',r=>r.c>=25]];
+let h=`${bar()}<h2 class="ph">Reward Shop</h2><p class="lead l">You have <b>${S.stars}</b> ${S.stars===1?'star':'stars'} to spend.</p>`;
+for(const [name,f] of tiers){const l=rs.filter(f);if(l.length)h+=`<section class="card"><h3>${name}</h3>${l.map(r=>rewardRow(r)).join('')}</section>`}
+if(S.money.on)h+=`<section class="card"><h3>Pocket money</h3>${rewardRow({id:'money',n:'£1 pocket money',c:rate()},true)}</section>`;
+return h+owedBox()},
+parent(){if(!V.unlocked)return SCREENS.home();const owed=S.owed.filter(o=>!o.g);
+return `${bar('Lock and go home')}<h2 class="ph">Grown-ups</h2><p class="lead l">Your child runs the app. You give rewards, add bonus stars and edit the menu here.</p>
+<section class="card psec"><h3>Rewards to give</h3>${owed.length?owed.map(o=>`<div class="rw"><div class="rt"><b>${esc(o.n)}</b><small>${o.c} stars · ${when(o.t)}</small></div><button class="buy" data-act="given" data-id="${esc(o.id)}">Given</button></div>`).join(''):'<p class="small">Nothing waiting.</p>'}</section>
+<section class="card psec"><h3>Bonus stars</h3><div class="btns"><button class="ghost" data-act="bonus" data-n="1" data-x="Started a reset by herself">+1 Started by herself</button><button class="ghost" data-act="bonus" data-n="3" data-x="Saturday weekly reset">+3 Saturday reset</button><button class="ghost" data-act="bonus" data-n="3" data-x="A full week of resets">+3 Full week</button><button class="ghost" data-act="bonus" data-n="-1" data-x="Correction">−1 Fix a mistake</button></div><p class="small">Only take a star off to fix a wrong tap, never as a punishment.</p></section>
+<section class="card psec"><h3>Reward menu</h3><p class="small" style="margin:0 0 10px">Write it with her. Changes save as you go.</p>${S.rewards.map(r=>`<div class="erow"><input type="text" aria-label="Reward name" maxlength="60" data-ed="n" data-id="${esc(r.id)}" value="${esc(r.n)}"><input type="number" aria-label="Stars for ${esc(r.n)}" min="1" max="999" inputmode="numeric" data-ed="c" data-id="${esc(r.id)}" value="${+r.c}"><button class="x" data-act="delrw" data-id="${esc(r.id)}" aria-label="Remove ${esc(r.n)}">×</button></div>`).join('')}<button class="ghost" data-act="addrw">Add a reward</button></section>
+<section class="card psec"><h3>Pocket money</h3><label class="sw"><input type="checkbox" data-ed="money"${S.money.on?' checked':''}> Let her swap stars for pocket money</label><label class="inl">Stars for £1 <input type="number" min="1" max="100" inputmode="numeric" data-ed="rate" value="${rate()}"></label><p class="small">Off by default. When on, £1 shows in her shop and you pay it when you tap Given.</p></section>
+<section class="card psec"><h3>Big Reset</h3><p class="small" style="margin:0">${S.big.done.filter(Boolean).length} of 8 missions done.</p><button class="ghost" data-act="restart">${V.cr?'Tap again to confirm':'Start a new Big Reset'}</button></section>
+<section class="card psec"><h3>Settings</h3><label class="inl" style="margin:0 0 6px">Child&#39;s name <input type="text" maxlength="24" data-ed="name" value="${esc(S.name||'')}" style="width:auto;flex:1"></label><p class="small" style="margin:0 0 8px">Only saved on this device, never online.</p><label class="sw"><input type="checkbox" data-ed="sound"${S.sound?' checked':''}> Sounds</label><button class="ghost" data-act="newpin">Change PIN</button></section>
+<section class="card psec"><h3>Recent activity</h3>${S.log.length?`<ul class="log">${S.log.slice(0,15).map(l=>`<li><span>${esc(l.x)}</span><b class="${l.d<0?'neg':''}">${l.d>0?'+'+l.d:l.d<0?String(l.d).replace('-','−'):''}</b><small>${when(l.t)}</small></li>`).join('')}</ul>`:'<p class="small">Nothing yet.</p>'}</section><p class="sync" id="sync"></p>`}
+};
+const rate=()=>Math.min(100,Math.max(1,Math.round(+S.money.rate||10)));
+
+function render(){app.innerHTML=(SCREENS[V.s]||SCREENS.home)();paintSync()}
+function go(s){V.s=s;V.t={end:0,total:0,rang:false};V.tip=false;V.cr=false;if(s!=='parent')V.unlocked=false;if(s==='brk')V.t={end:Date.now()+300000,total:300000,rang:false};render();window.scrollTo(0,0);if(s==='done')setTimeout(()=>{burst(170);chime([523,659,784,1047])},150)}
+function nextMission(){const i=S.big.done.findIndex(x=>!x);if(i<0){S.big.complete=true;go('done')}else{V.m=i;go('mission')}}
+
+function tick(){const tt=document.getElementById('ttime');if(!tt||!V.t.end)return;const rem=Math.max(0,V.t.end-Date.now());tt.textContent=fmt(rem);const fg=document.getElementById('ringfg');if(fg)fg.style.strokeDashoffset=String(CIRC*(1-rem/V.t.total));
+if(rem===0&&!V.t.rang){V.t.rang=true;const l=document.getElementById('tlabel');if(l)l.textContent=V.s==='brk'?'Break over!':'Keep going, nearly there!';chime([784,659])}}
+setInterval(tick,250);
+
+let ac=null;
+function chime(notes){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.11;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.38);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.42)})}catch(e){}}
+function toast(a,b){const t=document.getElementById('toast');t.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:'');t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1400)}
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(n){if(still)return;const k=window.devicePixelRatio||1;if(!raf){cv.width=innerWidth*k;cv.height=innerHeight*k}const cols=['#ffc23d','#c9a6ff','#7fe0b6','#ff9fbf','#7c4bc0'];for(let i=0;i<n;i++)parts.push({x:cv.width/2,y:cv.height*.4,vx:(Math.random()-.5)*18*k,vy:(-Math.random()*15-4)*k,s:(7+Math.random()*8)*k,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%5],life:100+Math.random()*40});if(!raf)raf=requestAnimationFrame(step)}
+function step(){const k=window.devicePixelRatio||1;cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life>0&&p.y<cv.height+40);for(const p of parts){p.vy+=.5*k;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);cx.restore()}raf=parts.length?requestAnimationFrame(step):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)}
+function celebrate(a,b){toast(a,b);burst(80);chime([784,1047,1319])}
+
+function paintModal(){const P=V.pin;if(!P){modal.innerHTML='';return}
+const title=P.mode==='set1'?'Grown-up: choose a 4-digit PIN':P.mode==='set2'?'Type the same PIN again':P.then==='buy'?'Mum, type your PIN to say yes':'Grown-ups only';
+modal.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="pad${P.shake?' shake':''}"><h3>${esc(title)}</h3><p class="err">${esc(P.err||'')}</p><div class="pdots">${[0,1,2,3].map(i=>`<i class="${i<P.buf.length?'f':''}"></i>`).join('')}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="key" data-k="${n}">${n}</button>`).join('')}<button class="sm" data-act="pincancel">Cancel</button><button data-act="key" data-k="0">0</button><button class="sm" data-act="key" data-k="del" aria-label="Delete">Delete</button></div></div></div>`;P.shake=false}
+function openPin(then){V.pin={mode:S.pin?'enter':'set1',buf:'',first:'',err:'',then};paintModal()}
+function pinKey(k){const P=V.pin;if(!P)return;if(k==='del'){P.buf=P.buf.slice(0,-1);P.err='';paintModal();return}if(P.buf.length>=4)return;P.buf+=k;P.err='';paintModal();if(P.buf.length<4)return;
+setTimeout(()=>{if(V.pin!==P)return;
+if(P.mode==='enter'){if(P.buf===S.pin){V.pin=null;paintModal();proceed(P.then)}else{P.buf='';P.err='Not quite. Try again.';P.shake=true;paintModal()}}
+else if(P.mode==='set1'){P.first=P.buf;P.buf='';P.mode='set2';paintModal()}
+else{if(P.buf===P.first){S.pin=P.buf;save();V.pin=null;paintModal();if(P.then==='newpin')toast('PIN saved');else proceed(P.then)}else{P.mode='set1';P.buf='';P.first='';P.err="Those didn't match. Start again.";P.shake=true;paintModal()}}},160)}
+function proceed(then){if(then==='buy')finishBuy();else if(then==='parent'){V.unlocked=true;go('parent')}}
+function finishBuy(){const id=V.pend;V.pend=null;const r=id==='money'?{n:'£1 pocket money',c:rate()}:S.rewards.find(x=>x.id===id);if(!r||S.stars<r.c)return;S.stars-=r.c;S.owed.unshift({id:uid(),n:r.n,c:r.c,t:Date.now(),g:false});S.log.unshift({t:Date.now(),x:'Bought: '+r.n,d:-r.c});if(S.log.length>40)S.log.length=40;save();render();celebrate('Yay!',r.n)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const d=b.dataset;
+switch(d.act){
+case 'go':go(d.s);break;
+case 'big':if(S.big.complete)go('done');else nextMission();break;
+case 'tip':V.tip=!V.tip;render();break;
+case 'timer':if(V.t.end)V.t={end:0,total:0,rang:false};else{const ms=(+d.min||1)*60000;V.t={end:Date.now()+ms,total:ms,rang:false};chime([523])}render();break;
+case 'tick':if(d.g==='fin')V.fin[d.k]=!V.fin[d.k];else{S.daily.td=today();S.daily.ticks[d.k]=!S.daily.ticks[d.k];save()}chime([659]);render();break;
+case 'did':{if(V.busy)return;V.busy=true;const m=MISSIONS[V.m];if(!S.big.done[V.m]){S.big.done[V.m]=true;addStars(1,'Big Reset: '+m.n)}const all=S.big.done.every(Boolean);if(all)S.big.complete=true;save();celebrate('+1 star!',m.p);app.querySelector('.go').disabled=true;
+setTimeout(()=>{V.busy=false;V.fin={};if(all)go('done');else if(V.m===3&&!V.brk){V.brk=true;go('brk')}else nextMission()},1500);break}
+case 'resume':nextMission();break;
+case 'daydone':{const t=today();if(S.daily.last===t||!DAILY.every(x=>S.daily.ticks[x.k]))return;S.daily.last=t;S.daily.count=(+S.daily.count||0)+1;S.daily.dates=[t,...S.daily.dates.filter(x=>x!==t)].slice(0,60);addStars(1,'5-Minute Reset');save();render();celebrate('+1 star!','Room reset done!');break}
+case 'buy':V.pend=d.id;openPin('buy');break;
+case 'parent':if(V.unlocked)go('parent');else openPin('parent');break;
+case 'key':pinKey(d.k);break;
+case 'pincancel':V.pin=null;V.pend=null;paintModal();break;
+case 'given':{const o=S.owed.find(x=>x.id===d.id);if(o){o.g=true;logOnly('Given: '+o.n);save();render();toast('Marked as given')}break}
+case 'bonus':{const n=+d.n;if(n<0&&S.stars<=0)return;addStars(n,d.x);save();render();toast(n>0?'+'+n+(n===1?' star':' stars'):'1 star removed');if(n>0)chime([784,1047]);break}
+case 'addrw':S.rewards.push({id:uid(),n:'New reward',c:5});save();render();break;
+case 'delrw':S.rewards=S.rewards.filter(r=>r.id!==d.id);save();render();break;
+case 'restart':if(!V.cr){V.cr=true;render();return}S.big={done:[false,false,false,false,false,false,false,false],complete:false};V.brk=false;V.cr=false;logOnly('New Big Reset started');save();render();toast('Big Reset is ready');break;
+case 'newpin':V.pin={mode:'set1',buf:'',first:'',err:'',then:'newpin'};paintModal();break;
+}});
+document.addEventListener('change',e=>{const el=e.target.closest('[data-ed]');if(!el||!V.unlocked)return;const k=el.dataset.ed;
+if(k==='n'||k==='c'){const r=S.rewards.find(x=>x.id===el.dataset.id);if(!r)return;if(k==='n'){const v=el.value.trim().slice(0,60);if(v)r.n=v;else el.value=r.n}else{const v=Math.min(999,Math.max(1,Math.round(+el.value||r.c)));r.c=v;el.value=v}}
+else if(k==='money')S.money.on=el.checked;else if(k==='rate'){S.money.rate=Math.min(100,Math.max(1,Math.round(+el.value||10)));el.value=S.money.rate}else if(k==='sound')S.sound=el.checked;else if(k==='name')S.name=el.value.trim().slice(0,24);save()});
+document.addEventListener('keydown',e=>{if(!V.pin)return;if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('del');else if(e.key==='Escape'){V.pin=null;V.pend=null;paintModal()}});
+
+render();
+}
+</script>
+</body>
+</html>
